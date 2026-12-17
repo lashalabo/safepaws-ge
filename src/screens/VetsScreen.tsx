@@ -40,7 +40,10 @@ export function VetsScreen({ vets }: VetsScreenProps): React.ReactElement {
       return (
         v.name.ka.toLowerCase().includes(q) ||
         v.name.en.toLowerCase().includes(q) ||
+        v.city.toLowerCase().includes(q) ||
         v.district.toLowerCase().includes(q) ||
+        v.address.ka.toLowerCase().includes(q) ||
+        v.address.en.toLowerCase().includes(q) ||
         v.services.ka.toLowerCase().includes(q) ||
         v.services.en.toLowerCase().includes(q)
       );

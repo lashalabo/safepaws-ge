@@ -110,7 +110,7 @@ export function DogsScreen({
             className="w-full rounded-2xl border border-purple-100 bg-brand-bg py-2 pl-9 pr-3 text-sm focus:border-brand-teal focus:bg-white focus:outline-none"
           />
         </div>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <select
             value={districtFilter}
             onChange={(e) => setDistrictFilter(e.target.value)}

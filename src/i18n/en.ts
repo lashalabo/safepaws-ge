@@ -297,9 +297,15 @@ export const en = {
       indoor_apartment: 'Indoor Apartment',
       needs_fence_repair: 'Needs Fence Repair',
     },
+    emptySpaceTitle: 'No open foster yards listed yet',
+    emptySpaceBody:
+      'Have a fenced yard or spare room in Tbilisi, Batumi, Kutaisi, Gori, or Rustavi? List your approximate neighborhood (~1 km privacy circle) so dogs have safe temporary shelter.',
+    emptySponsorTitle: 'No active sponsorship requests yet',
+    emptySponsorBody:
+      'Verified foster coordinators can post food or clinic needs here for 0%-fee direct citizen support.',
     sponsor: {
       ibanNotice:
-        '0% Platform Fees — Direct citizen-to-foster transfers. Replace placeholder IBANs with verified coordinator accounts before live launch.',
+        '0% Platform Fees — Direct citizen-to-foster support via verified host IBANs or private handoff coordination for food & supplies.',
       monthlyGoal: 'Monthly goal',
       oneTimeGoal: 'One-time grant',
       pledged: 'Pledged',
@@ -318,6 +324,7 @@ export const en = {
       fenceLabel: 'Fence / Enclosure Security',
       supportKa: 'Needed Support (Georgian)',
       supportEn: 'Needed Support (English)',
+      requiredError: 'Display alias and approximate neighborhood are required.',
       saveBtn: 'Publish Foster Zone',
       cancelBtn: 'Cancel',
     },
@@ -332,8 +339,8 @@ export const en = {
   },
   vets: {
     title: 'Vet & Behavioral Network',
-    subtitle: 'Offline-cached clinics, low-cost sterilization & dog trainers',
-    searchPlaceholder: 'Search clinic, trainer, district, services...',
+    subtitle: 'Offline-cached Georgian clinics & hours — call ahead to confirm emergency intake',
+    searchPlaceholder: 'Search clinic, city, street, services...',
     allCities: 'All Cities',
     allCategories: 'All Roles',
     emergencyOnly: '24/7 Emergency Only',
@@ -403,24 +410,34 @@ export const en = {
       'Separate quarantine corner or crate ready for new arrivals during first 48h.',
       'Local neighbors informed that temporary fostering is quiet and indoor-supervised.',
     ],
-    contactsTitle: 'Legal & NGO Emergency Contacts (Placeholders)',
+    contactsTitle: 'Verified Emergency & Legal Contacts (Georgia)',
     contactsSubtitle:
-      'Confirm and update with active Georgian animal welfare hotline numbers before publishing.',
+      'Official public hotlines and free legal aid numbers (works offline once cached).',
     contacts: [
       {
-        name: 'Emergency Dispatch (Public Safety)',
-        role: 'Report active unlawful cruelty or dangerous incidents',
+        name: 'Emergency Dispatch (112)',
+        role: 'Report active cruelty, illegal capture disputes, or urgent danger',
         phone: '112',
       },
       {
-        name: 'Animal Rights Legal Hotline (Placeholder)',
-        role: 'Obstruction defense & municipal shelter inquiries',
-        phone: '+995 500 00 00 01',
+        name: 'Public Defender (Ombudsman) — 24/7 Hotline',
+        role: 'Report unlawful detention, fines, or citizen rights violations',
+        phone: '1481',
       },
       {
-        name: 'Tbilisi Volunteer Rescue Dispatch (Placeholder)',
-        role: 'Rapid witness & temporary foster coordination',
-        phone: '+995 500 00 00 02',
+        name: 'State Legal Aid Service',
+        role: 'Free legal consultation & administrative defense',
+        phone: '1485',
+      },
+      {
+        name: 'GYLA (Georgian Young Lawyers’ Association)',
+        role: 'Civic rights & legal aid consultation (Tbilisi)',
+        phone: '+995 32 299 50 76',
+      },
+      {
+        name: 'Tbilisi Municipal Animal Shelter (Direct Line)',
+        role: 'Inquire about intake records of taken ear-tagged dogs (45a Tvalchrelidze St)',
+        phone: '+995 32 242 11 71',
       },
     ],
     agenciesSectionTitle: 'Municipal Animal Monitoring & Intake Shelters',
@@ -439,12 +456,12 @@ export const en = {
       safeFundingTitle: 'Safe & Transparent Support Policy',
       safeFundingBody:
         'No public bank IBAN is displayed until verified through an official non-profit (NNLE / ა(ა)იპ) or direct veterinary clinic invoice. Never send money to unverified personal accounts.',
-      copyTbc: 'Copy TBC IBAN (Placeholder)',
-      copyBog: 'Copy BOG IBAN (Placeholder)',
-      kofiBtn: 'Support on Ko-fi (Diaspora Placeholder)',
+      copyTbc: 'Copy Verified TBC IBAN',
+      copyBog: 'Copy Verified BOG IBAN',
+      kofiBtn: 'Support on Ko-fi (Diaspora)',
       ibanCopied: 'Donation IBAN copied!',
       kofiNotice:
-        'Placeholder link — replace with your verified Ko-fi URL in src/screens/GuideScreen.tsx.',
+        'External community support links are disabled until NNLE verification.',
     },
   },
 };

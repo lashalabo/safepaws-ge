@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildGoogleMapsPinUrl,
+  DEFAULT_CENTER,
+  getCityCoordinates,
   haversineKm,
   jitterCoordinates,
 } from '../geo';
@@ -29,5 +31,11 @@ describe('geo helpers', () => {
     expect(buildGoogleMapsPinUrl(41.7151, 44.8271)).toBe(
       'https://maps.google.com/?q=41.715100,44.827100',
     );
+  });
+
+  it('resolves Georgian and English city names to regional coordinates', () => {
+    expect(getCityCoordinates('Batumi')).toEqual([41.6168, 41.6367]);
+    expect(getCityCoordinates('ქუთაისი')).toEqual([42.2679, 42.6946]);
+    expect(getCityCoordinates('Unknown Village')).toEqual(DEFAULT_CENTER);
   });
 });

@@ -52,6 +52,7 @@ export function DogDetailModal({
           </div>
           <button
             type="button"
+            aria-label={t.foster.chat.closeBtn}
             onClick={onClose}
             className="rounded-xl p-1.5 text-slate-500 hover:bg-slate-100"
           >

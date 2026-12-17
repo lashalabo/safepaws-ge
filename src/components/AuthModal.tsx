@@ -62,6 +62,7 @@ export function AuthModal({
           </div>
           <button
             type="button"
+            aria-label={t.auth.closeBtn}
             onClick={onClose}
             className="rounded-xl p-1 text-teal-100 hover:bg-brand-teal-dark"
           >

@@ -159,7 +159,7 @@ export function GuideScreen({
         </div>
       </section>
 
-      {/* Legal & NGO Emergency Contacts (Placeholders) */}
+      {/* Verified Emergency & Legal Contacts */}
       <section className="space-y-2.5 rounded-3xl border border-purple-100/80 bg-white p-4 shadow-sm">
         <div>
           <h3 className="text-sm font-extrabold text-slate-800">

@@ -83,7 +83,17 @@ function createPinIcon(fillHex: string, borderHex = '#ffffff'): L.DivIcon {
 const greenDogIcon = createPinIcon('#2D8A7E');
 const amberUrgentIcon = createPinIcon('#F2994A');
 const purpleAgencyIcon = createPinIcon('#7C6FD6');
-const manualPlacementIcon = createPinIcon('#475569', '#99F6E4');
+const manualPlacementIcon = L.divIcon({
+  className: '',
+  iconSize: [28, 28],
+  iconAnchor: [14, 14],
+  popupAnchor: [0, -14],
+  html: `<svg width="28" height="28" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="14" cy="14" r="10" fill="rgba(255,255,255,0.85)" stroke="#334155" stroke-width="2" stroke-dasharray="3 2"/>
+    <path d="M14 2v5M14 21v5M2 14h5M21 14h5" stroke="#0F766E" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="14" cy="14" r="3" fill="#0F766E"/>
+  </svg>`,
+});
 
 const gpsDotIcon = L.divIcon({
   className: '',
@@ -438,7 +448,9 @@ export function MapScreen({
           </div>
 
           <div className="flex items-center gap-1.5">
-            <MapStyleSwitcher activeStyle={mapStyle} onChange={setMapStyle} />
+            {viewMode === 'map' && (
+              <MapStyleSwitcher activeStyle={mapStyle} onChange={setMapStyle} />
+            )}
 
             <button
               type="button"
@@ -1104,6 +1116,9 @@ export function MapScreen({
         isOpen={quickAlertOpen}
         pinCoords={pinCoords}
         gpsCoords={gpsCoords}
+        locatingGps={locating}
+        gpsDenied={gpsDenied}
+        onRequestGps={handleLocateMe}
         dogs={dogs}
         onSubmit={onCreateAlert}
         onClose={() => setQuickAlertOpen(false)}

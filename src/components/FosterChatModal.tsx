@@ -78,6 +78,7 @@ export function FosterChatModal({
           </div>
           <button
             type="button"
+            aria-label={t.foster.chat.closeBtn}
             onClick={onClose}
             className="rounded-xl p-1 text-teal-100 hover:bg-brand-teal-dark"
           >

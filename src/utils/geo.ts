@@ -113,3 +113,19 @@ export function buildGoogleMapsPinUrl(lat: number, lng: number): string {
 export function buildGoogleMapsDirectionsUrl(lat: number, lng: number): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lng.toFixed(6)}`;
 }
+
+/**
+ * Resolves a human-entered city name (English or Georgian) to approximate region coordinates
+ * so foster listings appear in the right city instead of defaulting to central Tbilisi.
+ */
+export function getCityCoordinates(city: string): [number, number] {
+  const normalized = city.trim().toLowerCase();
+  if (!normalized) return DEFAULT_CENTER;
+  const match = REGION_PRESETS.find(
+    (preset) =>
+      normalized.includes(preset.id) ||
+      normalized.includes(preset.labelEn.toLowerCase()) ||
+      normalized.includes(preset.labelKa.toLowerCase()),
+  );
+  return match ? [match.lat, match.lng] : DEFAULT_CENTER;
+}

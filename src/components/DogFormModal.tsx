@@ -222,6 +222,7 @@ export function DogFormModal({
           </h2>
           <button
             type="button"
+            aria-label={t.dogs.form.cancelBtn}
             onClick={onClose}
             className="rounded-xl p-1 text-teal-100 hover:bg-brand-teal-dark"
           >

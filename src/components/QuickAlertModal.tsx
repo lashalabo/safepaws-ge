@@ -8,6 +8,9 @@ interface QuickAlertModalProps {
   isOpen: boolean;
   pinCoords: { lat: number; lng: number };
   gpsCoords: { lat: number; lng: number } | null;
+  locatingGps?: boolean;
+  gpsDenied?: boolean;
+  onRequestGps?: () => void;
   dogs: DogPassport[];
   onSubmit: (payload: {
     lat: number;
@@ -23,6 +26,9 @@ export function QuickAlertModal({
   isOpen,
   pinCoords,
   gpsCoords,
+  locatingGps = false,
+  gpsDenied = false,
+  onRequestGps,
   dogs,
   onSubmit,
   onClose,
@@ -41,6 +47,14 @@ export function QuickAlertModal({
       setErrorMsg(null);
     }
   }, [gpsCoords, isOpen]);
+
+  const handleUseGpsClick = () => {
+    if (gpsCoords) {
+      setUseGps(true);
+      return;
+    }
+    onRequestGps?.();
+  };
 
   if (!isOpen) return null;
 
@@ -90,6 +104,7 @@ export function QuickAlertModal({
           </div>
           <button
             type="button"
+            aria-label={t.map.quickAlertModal.cancel}
             onClick={onClose}
             className="rounded-xl p-1 text-red-100 hover:bg-red-700"
           >
@@ -120,16 +135,16 @@ export function QuickAlertModal({
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                disabled={!gpsCoords}
-                onClick={() => setUseGps(true)}
+                disabled={locatingGps}
+                onClick={handleUseGpsClick}
                 className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
                   useGps && gpsCoords
                     ? 'border-brand-teal bg-teal-50 text-brand-teal'
-                    : 'border-slate-200 bg-slate-50 text-slate-600 disabled:opacity-45'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-brand-teal/60 disabled:opacity-60'
                 }`}
               >
-                <Crosshair className="h-4 w-4" />
-                <span>{t.map.quickAlertModal.useGps}</span>
+                <Crosshair className={`h-4 w-4 ${locatingGps ? 'animate-spin' : ''}`} />
+                <span>{locatingGps ? t.map.locating : t.map.quickAlertModal.useGps}</span>
               </button>
               <button
                 type="button"
@@ -144,6 +159,11 @@ export function QuickAlertModal({
                 <span>{t.map.quickAlertModal.useMapCenter}</span>
               </button>
             </div>
+            {gpsDenied && !gpsCoords && (
+              <p className="mt-1 text-[11px] font-medium text-amber-700">
+                {t.map.gpsDeniedHint}
+              </p>
+            )}
             <p className="mt-1 font-mono text-[11px] text-slate-500">
               {chosenCoords.lat.toFixed(5)}, {chosenCoords.lng.toFixed(5)}
             </p>

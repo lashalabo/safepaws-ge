@@ -739,8 +739,8 @@ export async function listSponsorships(): Promise<SponsorshipNeed[]> {
     },
     monthlyTargetGel: Number(row.monthly_target_gel ?? 100),
     pledgedGel: Number(row.pledged_gel ?? 0),
-    tbcIban: String(row.tbc_iban ?? 'GE00TB0000000000000001 (PLACEHOLDER)'),
-    bogIban: String(row.bog_iban ?? 'GE00BG0000000000000002 (PLACEHOLDER)'),
+    tbcIban: row.tbc_iban ? String(row.tbc_iban) : '',
+    bogIban: row.bog_iban ? String(row.bog_iban) : '',
     isOneTime: Boolean(row.is_one_time),
     isVerified: Boolean(row.is_verified),
   }));

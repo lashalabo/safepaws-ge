@@ -123,6 +123,7 @@ export function WatchZoneModal({
           </div>
           <button
             type="button"
+            aria-label={t.map.watchZoneModal.close}
             onClick={onClose}
             className="rounded-xl p-1 text-teal-100 hover:bg-brand-teal-dark"
           >

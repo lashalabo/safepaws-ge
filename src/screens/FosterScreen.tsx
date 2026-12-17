@@ -17,7 +17,7 @@ import type {
   PublicFosterHost,
   SponsorshipNeed,
 } from '../types/domain';
-import { DEFAULT_CENTER } from '../utils/geo';
+import { getCityCoordinates } from '../utils/geo';
 import { copyText } from '../utils/share';
 
 interface FosterScreenProps {
@@ -68,15 +68,16 @@ export function FosterScreen({
     e.preventDefault();
     setFormError(null);
     if (!displayName.trim() || !neighborhood.trim()) {
-      setFormError('Display alias and neighborhood are required.');
+      setFormError(t.foster.spaceForm.requiredError);
       return;
     }
+    const [cityLat, cityLng] = getCityCoordinates(city);
     const res = await onCreateFoster({
       displayName,
       city,
       neighborhood,
-      lat: DEFAULT_CENTER[0],
-      lng: DEFAULT_CENTER[1],
+      lat: cityLat,
+      lng: cityLng,
       capacityDogs,
       fenceSecurity,
       supportKa: supportKa || supportEn || 'საკვები და ვეტ-შემოწმება',
@@ -102,16 +103,14 @@ export function FosterScreen({
           </h2>
           <p className="text-xs text-slate-500">{t.foster.subtitle}</p>
         </div>
-        {subTab === 'space' && (
-          <button
-            type="button"
-            onClick={() => setFormOpen(true)}
-            className="inline-flex shrink-0 items-center gap-1 rounded-2xl bg-brand-teal px-3 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-brand-teal-dark"
-          >
-            <Plus className="h-4 w-4" />
-            <span>{t.foster.addSpaceBtn}</span>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setFormOpen(true)}
+          className="inline-flex shrink-0 items-center gap-1 rounded-2xl bg-brand-teal px-3 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-brand-teal-dark"
+        >
+          <Plus className="h-4 w-4" />
+          <span>{t.foster.addSpaceBtn}</span>
+        </button>
       </div>
 
       {/* 2-Tab Switcher */}
@@ -155,8 +154,26 @@ export function FosterScreen({
             <p>{t.foster.privacyBanner}</p>
           </div>
 
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            {fosters.map((host) => (
+          {fosters.length === 0 ? (
+            <div className="space-y-3 rounded-3xl border border-dashed border-purple-200 bg-white p-7 text-center">
+              <p className="text-sm font-extrabold text-slate-800">
+                {t.foster.emptySpaceTitle}
+              </p>
+              <p className="mx-auto max-w-md text-xs leading-relaxed text-slate-500">
+                {t.foster.emptySpaceBody}
+              </p>
+              <button
+                type="button"
+                onClick={() => setFormOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-brand-teal px-4 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-brand-teal-dark"
+              >
+                <Plus className="h-4 w-4" />
+                <span>{t.foster.addSpaceBtn}</span>
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              {fosters.map((host) => (
               <article
                 key={host.id}
                 className="flex flex-col justify-between rounded-3xl border border-purple-100/80 bg-white p-4 shadow-sm"
@@ -212,8 +229,9 @@ export function FosterScreen({
                   <span>{t.foster.privateChatBtn}</span>
                 </button>
               </article>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       ) : (
         <div className="space-y-3">
@@ -221,8 +239,18 @@ export function FosterScreen({
             {t.foster.sponsor.ibanNotice}
           </div>
 
-          <div className="space-y-3.5">
-            {sponsorships.map((item) => {
+          {sponsorships.length === 0 ? (
+            <div className="space-y-2 rounded-3xl border border-dashed border-amber-200 bg-white p-7 text-center">
+              <p className="text-sm font-extrabold text-slate-800">
+                {t.foster.emptySponsorTitle}
+              </p>
+              <p className="mx-auto max-w-md text-xs leading-relaxed text-slate-500">
+                {t.foster.emptySponsorBody}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3.5">
+              {sponsorships.map((item) => {
               const pct = Math.min(
                 100,
                 Math.round((item.pledgedGel / item.monthlyTargetGel) * 100),
@@ -275,40 +303,46 @@ export function FosterScreen({
                     </div>
                   </div>
 
-                  {/* 1-tap copyable TBC / BOG placeholder IBANs */}
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <button
-                      type="button"
-                      onClick={() => handleCopyIban(item.tbcIban)}
-                      className="flex items-center justify-between rounded-2xl border border-purple-100 bg-brand-bg px-3 py-2.5 text-left text-[11px] hover:bg-pastel-sky/50"
-                    >
-                      <div className="min-w-0">
-                        <span className="block font-extrabold text-slate-800">
-                          {t.foster.sponsor.copyTbc}
-                        </span>
-                        <span className="block truncate font-mono text-slate-500">
-                          {item.tbcIban}
-                        </span>
-                      </div>
-                      <Copy className="ml-2 h-4 w-4 shrink-0 text-brand-teal" />
-                    </button>
+                  {/* 1-tap copyable verified TBC / BOG IBANs */}
+                  {(item.tbcIban.trim() || item.bogIban.trim()) && (
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {item.tbcIban.trim() && (
+                        <button
+                          type="button"
+                          onClick={() => handleCopyIban(item.tbcIban)}
+                          className="flex items-center justify-between rounded-2xl border border-purple-100 bg-brand-bg px-3 py-2.5 text-left text-[11px] hover:bg-pastel-sky/50"
+                        >
+                          <div className="min-w-0">
+                            <span className="block font-extrabold text-slate-800">
+                              {t.foster.sponsor.copyTbc}
+                            </span>
+                            <span className="block truncate font-mono text-slate-500">
+                              {item.tbcIban}
+                            </span>
+                          </div>
+                          <Copy className="ml-2 h-4 w-4 shrink-0 text-brand-teal" />
+                        </button>
+                      )}
 
-                    <button
-                      type="button"
-                      onClick={() => handleCopyIban(item.bogIban)}
-                      className="flex items-center justify-between rounded-2xl border border-purple-100 bg-brand-bg px-3 py-2.5 text-left text-[11px] hover:bg-pastel-peach/60"
-                    >
-                      <div className="min-w-0">
-                        <span className="block font-extrabold text-slate-800">
-                          {t.foster.sponsor.copyBog}
-                        </span>
-                        <span className="block truncate font-mono text-slate-500">
-                          {item.bogIban}
-                        </span>
-                      </div>
-                      <Copy className="ml-2 h-4 w-4 shrink-0 text-brand-teal" />
-                    </button>
-                  </div>
+                      {item.bogIban.trim() && (
+                        <button
+                          type="button"
+                          onClick={() => handleCopyIban(item.bogIban)}
+                          className="flex items-center justify-between rounded-2xl border border-purple-100 bg-brand-bg px-3 py-2.5 text-left text-[11px] hover:bg-pastel-peach/60"
+                        >
+                          <div className="min-w-0">
+                            <span className="block font-extrabold text-slate-800">
+                              {t.foster.sponsor.copyBog}
+                            </span>
+                            <span className="block truncate font-mono text-slate-500">
+                              {item.bogIban}
+                            </span>
+                          </div>
+                          <Copy className="ml-2 h-4 w-4 shrink-0 text-brand-teal" />
+                        </button>
+                      )}
+                    </div>
+                  )}
 
                   <button
                     type="button"
@@ -323,7 +357,8 @@ export function FosterScreen({
                 </article>
               );
             })}
-          </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -341,6 +376,7 @@ export function FosterScreen({
               </h3>
               <button
                 type="button"
+                aria-label={t.foster.spaceForm.cancelBtn}
                 onClick={() => setFormOpen(false)}
                 className="rounded-xl p-1 text-teal-100 hover:bg-brand-teal-dark"
               >
