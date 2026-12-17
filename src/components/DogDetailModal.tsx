@@ -1,16 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Edit3,
   ExternalLink,
   MapPin,
   PlayCircle,
   Printer,
+  Share2,
   ShieldCheck,
   X,
 } from 'lucide-react';
 import { useI18n } from '../i18n';
 import type { DogPassport } from '../types/domain';
 import { buildGoogleMapsPinUrl } from '../utils/geo';
+import { formatDogShareMessage, shareOrCopy } from '../utils/share';
 import { validateExternalVideoLink } from '../utils/videoLinks';
 
 interface DogDetailModalProps {
@@ -27,7 +29,19 @@ export function DogDetailModal({
   onClose,
 }: DogDetailModalProps): React.ReactElement | null {
   const { lang, t } = useI18n();
+  const [shareToast, setShareToast] = useState(false);
   if (!dog) return null;
+
+  const handleSharePassport = async () => {
+    const res = await shareOrCopy(
+      formatDogShareMessage(dog),
+      `${dog.name[lang]} (${dog.earTagId})`,
+    );
+    if (res !== 'failed') {
+      setShareToast(true);
+      window.setTimeout(() => setShareToast(false), 2600);
+    }
+  };
 
   const videoInfo = dog.externalVideoUrl
     ? validateExternalVideoLink(dog.externalVideoUrl)
@@ -156,14 +170,28 @@ export function DogDetailModal({
           )}
         </div>
 
-        <div className="flex gap-2 border-t border-slate-200 bg-slate-50 p-3">
+        {shareToast && (
+          <div className="bg-slate-800 px-3 py-1.5 text-center text-xs font-bold text-white">
+            {t.dogs.passportCopiedToast}
+          </div>
+        )}
+
+        <div className="flex flex-wrap gap-2 border-t border-slate-200 bg-slate-50 p-3">
           <button
             type="button"
             onClick={() => onEdit(dog)}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-100"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-100"
           >
             <Edit3 className="h-4 w-4" />
             <span>{t.dogs.editBtn}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleSharePassport}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-teal-200 bg-pastel-mint px-3 py-2.5 text-xs font-extrabold text-brand-teal-dark hover:bg-teal-100"
+          >
+            <Share2 className="h-4 w-4" />
+            <span>{t.dogs.sharePassportBtn}</span>
           </button>
           <button
             type="button"

@@ -179,6 +179,7 @@ export const INITIAL_MOCK_ALERTS: CaptureAlert[] = [
     witnessesNeeded: true,
     note: 'White municipal van near Pekini / Kazbegi corner — 2 ear-tagged dogs nearby (TB-4821).',
     linkedDogId: 'dog-saburtalo-1',
+    resolutionStatus: 'active',
     responderCount: 3,
     hasResponded: false,
     createdAt: new Date(now - 15 * 60_000).toISOString(),

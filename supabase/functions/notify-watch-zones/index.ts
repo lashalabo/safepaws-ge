@@ -1,20 +1,27 @@
 // Supabase Edge Function: notify-watch-zones
-// Verifies that the alert exists and is still active in public.alerts,
-// matches saved Watch Zones via Haversine distance, and dispatches Web Push
-// payloads using VAPID keys.
+// Verifies the alert in public.alerts, matches saved Watch Zones via Haversine distance
+// for Web Push (VAPID), and optionally broadcasts instant bilingual dispatches to a shared
+// Telegram Channel / Supergroup so scattered Facebook rescue groups receive live updates.
 //
-// Required Supabase Edge Function Secrets:
+// Required Supabase Edge Function Secrets (Web Push):
 //   SUPABASE_URL (built-in)
 //   SUPABASE_SERVICE_ROLE_KEY (built-in)
 //   VAPID_SUBJECT (e.g. mailto:alerts@safepaws.ge)
 //   VAPID_PUBLIC_KEY
 //   VAPID_PRIVATE_KEY
+//
+// Optional Telegram Bot Dispatch Secrets ($0/month unlimited):
+//   TELEGRAM_BOT_TOKEN (from @BotFather)
+//   TELEGRAM_CHAT_ID (e.g. @SafePawsGE_Alerts or numeric channel/group ID -100...)
+//   TELEGRAM_THREAD_ID (optional supergroup topic message_thread_id)
+//   APP_PUBLIC_URL (defaults to https://safepaws-ge.pages.dev)
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.47.10';
 import webpush from 'npm:web-push@3.6.7';
 
 interface AlertPayload {
   alertId: string;
+  eventType?: 'created' | 'status_updated';
 }
 
 interface WatchZoneMatch {
@@ -24,11 +31,104 @@ interface WatchZoneMatch {
   distance_km: number;
 }
 
+interface AlertRow {
+  id: string;
+  lat: number;
+  lng: number;
+  witnesses_needed: boolean;
+  note: string | null;
+  source_post_url: string | null;
+  resolution_status: 'active' | 'dog_safe_indoors' | 'van_left' | null;
+  expires_at: string;
+}
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
     'authorization, x-client-info, apikey, content-type',
 };
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+async function sendTelegramDispatch(
+  alertRow: AlertRow,
+  eventType: 'created' | 'status_updated',
+): Promise<boolean> {
+  const botToken = Deno.env.get('TELEGRAM_BOT_TOKEN')?.trim() ?? '';
+  const chatId = Deno.env.get('TELEGRAM_CHAT_ID')?.trim() ?? '';
+  if (!botToken || !chatId) return false;
+
+  const threadIdRaw = Deno.env.get('TELEGRAM_THREAD_ID')?.trim();
+  const threadId = threadIdRaw ? Number(threadIdRaw) : undefined;
+  const appBase = (
+    Deno.env.get('APP_PUBLIC_URL')?.trim() || 'https://safepaws-ge.pages.dev'
+  ).replace(/\/+$/, '');
+
+  const lat = Number(alertRow.lat).toFixed(5);
+  const lng = Number(alertRow.lng).toFixed(5);
+  const mapsUrl = `https://maps.google.com/?q=${lat},${lng}`;
+  const liveAlertUrl = `${appBase}/#alert=${encodeURIComponent(String(alertRow.id))}`;
+  const note = typeof alertRow.note === 'string' ? alertRow.note.trim() : '';
+  const status = alertRow.resolution_status ?? 'active';
+
+  let headline = alertRow.witnesses_needed
+    ? '🚨 <b>მოწმეები საჭიროა / WITNESSES NEEDED</b>'
+    : '⚠️ <b>დამჭერი მანქანა / CAPTURE VAN SIGHTING</b>';
+
+  if (eventType === 'status_updated' || status !== 'active') {
+    if (status === 'dog_safe_indoors') {
+      headline = '✅ <b>სტატუსი განახლდა: ძაღლი უსაფრთხოდაა / DOG SAFE INDOORS</b>';
+    } else if (status === 'van_left') {
+      headline = 'ℹ️ <b>სტატუსი განახლდა: მანქანა წავიდა / VAN LEFT AREA</b>';
+    } else {
+      headline = '🔄 <b>სიგნალი კვლავ აქტიურია / ALERT RE-OPENED</b>';
+    }
+  }
+
+  const lines = [
+    headline,
+    `📍 <code>${lat}, ${lng}</code>`,
+    note ? `📝 ${escapeHtml(note)}` : '',
+    alertRow.source_post_url
+      ? `💬 Source post: ${escapeHtml(alertRow.source_post_url)}`
+      : '',
+    '⚖️ <i>დაიცავით დისტანცია — ნუ შეეხებით მანქანას ან თანამშრომლებს (მოერიდეთ 2,000 ₾ ჯარიმას).</i>',
+  ].filter(Boolean);
+
+  const payload: Record<string, unknown> = {
+    chat_id: chatId,
+    text: lines.join('\n'),
+    parse_mode: 'HTML',
+    disable_web_page_preview: true,
+    reply_markup: {
+      inline_keyboard: [
+        [
+          { text: '🐾 Live SafePaws Pin', url: liveAlertUrl },
+          { text: '🗺️ Google Maps', url: mapsUrl },
+        ],
+      ],
+    },
+  };
+
+  if (threadId && !Number.isNaN(threadId)) {
+    payload.message_thread_id = threadId;
+  }
+
+  const res = await fetch(
+    `https://api.telegram.org/bot${botToken}/sendMessage`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+  );
+  return res.ok;
+}
 
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') {
@@ -46,6 +146,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
         },
       );
     }
+
+    const eventType: 'created' | 'status_updated' =
+      body.eventType === 'status_updated' ? 'status_updated' : 'created';
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -68,10 +171,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     const supabaseAdmin = createClient(supabaseUrl, serviceKey);
 
-    // Verify the alert actually exists in public.alerts and has not expired
     const { data: alertRow, error: alertErr } = await supabaseAdmin
       .from('alerts')
-      .select('id, lat, lng, witnesses_needed, note, expires_at')
+      .select(
+        'id, lat, lng, witnesses_needed, note, source_post_url, resolution_status, expires_at',
+      )
       .eq('id', body.alertId)
       .gt('expires_at', new Date().toISOString())
       .single();
@@ -86,13 +190,37 @@ Deno.serve(async (req: Request): Promise<Response> => {
       );
     }
 
+    const typedAlert = alertRow as AlertRow;
+    let telegramSent = false;
+    try {
+      telegramSent = await sendTelegramDispatch(typedAlert, eventType);
+    } catch {
+      telegramSent = false;
+    }
+
+    // Only dispatch Web Push wakeups on initial alert creation (avoid notification fatigue on resolution)
+    if (eventType === 'status_updated') {
+      return new Response(
+        JSON.stringify({
+          matched: 0,
+          sent: 0,
+          pruned: 0,
+          telegramSent,
+        }),
+        {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        },
+      );
+    }
+
     webpush.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate);
 
     const { data: matches, error } = await supabaseAdmin.rpc(
       'find_matching_watch_zones',
       {
-        p_lat: Number(alertRow.lat),
-        p_lng: Number(alertRow.lng),
+        p_lat: Number(typedAlert.lat),
+        p_lng: Number(typedAlert.lng),
       },
     );
 
@@ -110,18 +238,18 @@ Deno.serve(async (req: Request): Promise<Response> => {
     await Promise.all(
       zones.map(async (zone) => {
         const noteText =
-          typeof alertRow.note === 'string' ? alertRow.note.trim() : '';
+          typeof typedAlert.note === 'string' ? typedAlert.note.trim() : '';
         const notificationPayload = JSON.stringify({
-          title: alertRow.witnesses_needed
+          title: typedAlert.witnesses_needed
             ? `🚨 SafePaws GE: Witnesses Needed (${zone.label})`
             : `⚠️ SafePaws GE: Capture Van Alert (${zone.label})`,
           body:
             noteText ||
             `Sighting ~${zone.distance_km.toFixed(1)} km from your Watch Zone. Tap to open Rapid Witness Checklist.`,
-          alertId: alertRow.id,
-          lat: Number(alertRow.lat),
-          lng: Number(alertRow.lng),
-          url: `/#alert=${encodeURIComponent(String(alertRow.id))}`,
+          alertId: typedAlert.id,
+          lat: Number(typedAlert.lat),
+          lng: Number(typedAlert.lng),
+          url: `/#alert=${encodeURIComponent(String(typedAlert.id))}`,
         });
 
         try {
@@ -151,6 +279,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         matched: zones.length,
         sent: sentCount,
         pruned: expiredIds.length,
+        telegramSent,
       }),
       {
         status: 200,

@@ -61,6 +61,8 @@ export interface DogPassport {
   updatedAt: string;
 }
 
+export type AlertResolutionStatus = 'active' | 'dog_safe_indoors' | 'van_left';
+
 export interface CaptureAlert {
   id: string;
   lat: number;
@@ -68,6 +70,8 @@ export interface CaptureAlert {
   witnessesNeeded: boolean;
   note: string;
   linkedDogId?: string;
+  sourcePostUrl?: string;
+  resolutionStatus: AlertResolutionStatus;
   responderCount: number;
   hasResponded: boolean;
   createdAt: string;

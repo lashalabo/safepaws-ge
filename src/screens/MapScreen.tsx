@@ -3,12 +3,15 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertOctagon,
   Bell,
+  CheckCircle2,
   Crosshair,
+  ExternalLink,
   List,
   Map as MapIcon,
   MapPin,
   Navigation,
   Share2,
+  ShieldCheck,
   Users,
 } from 'lucide-react';
 import {
@@ -28,6 +31,7 @@ import { QuickAlertModal } from '../components/QuickAlertModal';
 import { MUNICIPAL_FACILITIES } from '../data/municipalFacilities';
 import { useI18n } from '../i18n';
 import type {
+  AlertResolutionStatus,
   CaptureAlert,
   DogPassport,
   MunicipalFacility,
@@ -59,8 +63,13 @@ interface MapScreenProps {
     witnessesNeeded: boolean;
     note: string;
     linkedDogId?: string;
+    sourcePostUrl?: string;
   }) => Promise<{ ok: boolean; error?: string }>;
   onImOnMyWay: (alert: CaptureAlert) => Promise<void>;
+  onUpdateAlertStatus: (
+    alertId: string,
+    status: AlertResolutionStatus,
+  ) => Promise<void>;
   onOpenDogPassport: (dogId: string) => void;
   onOpenFosterTab: () => void;
   onOpenWatchZones: () => void;
@@ -177,6 +186,7 @@ export function MapScreen({
   focusedAlertId,
   onCreateAlert,
   onImOnMyWay,
+  onUpdateAlertStatus,
   onOpenDogPassport,
   onOpenFosterTab,
   onOpenWatchZones,
@@ -299,6 +309,15 @@ export function MapScreen({
       setShareToast(t.map.alertPopup.copiedToast);
       setTimeout(() => setShareToast(null), 3000);
     }
+  };
+
+  const handleStatusChange = async (
+    alertId: string,
+    status: AlertResolutionStatus,
+  ) => {
+    await onUpdateAlertStatus(alertId, status);
+    setShareToast(t.map.alertPopup.statusUpdatedToast);
+    setTimeout(() => setShareToast(null), 3000);
   };
 
   const showAlerts = activeLayer === 'all' || activeLayer === 'alerts';
@@ -772,17 +791,24 @@ export function MapScreen({
               alert.lat,
               alert.lng,
             );
+            const isResolved = alert.resolutionStatus !== 'active';
             return (
               <Marker
                 key={alert.id}
                 position={[alert.lat, alert.lng]}
-                icon={redPulseIcon}
+                icon={isResolved ? greenDogIcon : redPulseIcon}
               >
                 <Popup>
                   <div className="w-64 space-y-2 text-xs">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="font-extrabold text-brand-crimson">
-                        {t.map.alertPopup.title}
+                      <p
+                        className={`font-extrabold ${
+                          isResolved ? 'text-brand-teal-dark' : 'text-brand-crimson'
+                        }`}
+                      >
+                        {isResolved
+                          ? t.map.alertPopup.statusBadges[alert.resolutionStatus]
+                          : t.map.alertPopup.title}
                       </p>
                       <span className="shrink-0 rounded-lg bg-pastel-rose px-1.5 py-0.5 text-[10px] font-bold text-rose-900">
                         {formatRemainingMinutes(alert.expiresAt)} · ~
@@ -790,7 +816,7 @@ export function MapScreen({
                       </span>
                     </div>
 
-                    {alert.witnessesNeeded && (
+                    {!isResolved && alert.witnessesNeeded && (
                       <div className="rounded-xl bg-brand-crimson px-2.5 py-1 text-[11px] font-extrabold text-white">
                         {t.map.alertPopup.witnessesNeeded}
                       </div>
@@ -800,6 +826,18 @@ export function MapScreen({
                       <p className="rounded-xl bg-pastel-cream p-2 text-slate-800">
                         {alert.note}
                       </p>
+                    )}
+
+                    {alert.sourcePostUrl && (
+                      <a
+                        href={alert.sourcePostUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between rounded-xl border border-sky-200 bg-pastel-sky px-2.5 py-1.5 text-[11px] font-bold text-sky-950 hover:bg-sky-100"
+                      >
+                        <span>{t.map.alertPopup.openSourcePost}</span>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                      </a>
                     )}
 
                     {linkedDog && (
@@ -843,6 +881,42 @@ export function MapScreen({
                       <Share2 className="h-3.5 w-3.5 text-brand-teal" />
                       <span>{t.map.alertPopup.shareTelegram}</span>
                     </button>
+
+                    {/* Live Cross-Group Status Sync Buttons */}
+                    <div className="grid grid-cols-2 gap-1.5 border-t border-slate-200/80 pt-1.5">
+                      {isResolved ? (
+                        <button
+                          type="button"
+                          onClick={() => handleStatusChange(alert.id, 'active')}
+                          className="col-span-2 rounded-xl border border-amber-200 bg-pastel-peach px-2 py-1 text-[11px] font-bold text-amber-950"
+                        >
+                          {t.map.alertPopup.reopenActiveBtn}
+                        </button>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleStatusChange(alert.id, 'dog_safe_indoors')
+                            }
+                            className="inline-flex items-center justify-center gap-1 rounded-xl border border-teal-200 bg-pastel-mint px-2 py-1 text-[10px] font-extrabold text-brand-teal-dark"
+                          >
+                            <ShieldCheck className="h-3 w-3" />
+                            <span>{t.map.alertPopup.markDogSafeBtn}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleStatusChange(alert.id, 'van_left')
+                            }
+                            className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700"
+                          >
+                            <CheckCircle2 className="h-3 w-3" />
+                            <span>{t.map.alertPopup.markVanLeftBtn}</span>
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </Popup>
               </Marker>
@@ -874,8 +948,16 @@ export function MapScreen({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-pastel-rose px-2.5 py-0.5 text-[10px] font-extrabold text-rose-900">
-                          {t.map.alertPopup.title}
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                            alert.resolutionStatus === 'active'
+                              ? 'bg-pastel-rose text-rose-900'
+                              : 'bg-pastel-mint text-brand-teal-dark'
+                          }`}
+                        >
+                          {alert.resolutionStatus === 'active'
+                            ? t.map.alertPopup.title
+                            : t.map.alertPopup.statusBadges[alert.resolutionStatus]}
                         </span>
                         <p className="mt-1 text-xs font-semibold text-slate-700">
                           {alert.note || t.map.alertPopup.witnessesNeeded}
@@ -885,6 +967,18 @@ export function MapScreen({
                         ~{item.distanceKm.toFixed(1)} {t.map.distanceAway}
                       </span>
                     </div>
+
+                    {alert.sourcePostUrl && (
+                      <a
+                        href={alert.sourcePostUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-pastel-sky px-2.5 py-1 text-[11px] font-bold text-sky-950"
+                      >
+                        <ExternalLink className="h-3 w-3" />
+                        <span>{t.map.alertPopup.openSourcePost}</span>
+                      </a>
+                    )}
 
                     <div className="flex gap-2">
                       <button
@@ -898,11 +992,33 @@ export function MapScreen({
                       <button
                         type="button"
                         onClick={() => handleShareAlert(alert)}
+                        aria-label={t.map.alertPopup.shareTelegram}
                         className="inline-flex items-center justify-center rounded-2xl border border-rose-200 bg-white px-3 py-2 text-xs font-bold text-slate-700"
                       >
                         <Share2 className="h-4 w-4 text-brand-teal" />
                       </button>
                     </div>
+
+                    {alert.resolutionStatus === 'active' && (
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleStatusChange(alert.id, 'dog_safe_indoors')
+                          }
+                          className="rounded-xl border border-teal-200 bg-pastel-mint px-2.5 py-1.5 text-[11px] font-extrabold text-brand-teal-dark"
+                        >
+                          {t.map.alertPopup.markDogSafeBtn}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleStatusChange(alert.id, 'van_left')}
+                          className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700"
+                        >
+                          {t.map.alertPopup.markVanLeftBtn}
+                        </button>
+                      </div>
+                    )}
                   </article>
                 );
               }

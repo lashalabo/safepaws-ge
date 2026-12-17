@@ -101,3 +101,49 @@ export function validateExternalVideoLink(
       'Supported links: Telegram (t.me), TikTok, Instagram Reels, or YouTube only.',
   };
 }
+
+/**
+ * Validates optional Facebook group post or Telegram message URLs attached to
+ * alerts so rescuers across scattered groups can jump straight to the discussion.
+ */
+export function validateCommunityPostUrl(
+  rawUrl: string,
+): Result<{ url: string; label: 'Facebook' | 'Telegram' }, string> {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) {
+    return { ok: false, error: 'URL is empty' };
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return { ok: false, error: 'Invalid URL format' };
+  }
+
+  if (parsed.protocol !== 'https:') {
+    return { ok: false, error: 'Only HTTPS links are allowed' };
+  }
+
+  const host = parsed.hostname.toLowerCase();
+  if (
+    (matchesHost(host, 'facebook.com') ||
+      matchesHost(host, 'fb.com') ||
+      matchesHost(host, 'fb.watch')) &&
+    parsed.pathname.length > 1
+  ) {
+    return { ok: true, value: { url: parsed.toString(), label: 'Facebook' } };
+  }
+
+  if (
+    (matchesHost(host, 't.me') || matchesHost(host, 'telegram.me')) &&
+    parsed.pathname.length > 1
+  ) {
+    return { ok: true, value: { url: parsed.toString(), label: 'Telegram' } };
+  }
+
+  return {
+    ok: false,
+    error: 'Supported links: Facebook (facebook.com / fb.watch) or Telegram (t.me) only.',
+  };
+}

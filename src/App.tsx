@@ -33,6 +33,7 @@ import {
   signOutUser,
   subscribeAuthState,
   toggleVetOfferActive,
+  updateAlertResolutionStatus,
   upsertDog,
   type AuthUserSummary,
   type CreateFosterInput,
@@ -40,6 +41,7 @@ import {
   type UpsertDogInput,
 } from './services/dataService';
 import type {
+  AlertResolutionStatus,
   CaptureAlert,
   DogPassport,
   PublicFosterHost,
@@ -51,15 +53,32 @@ import type {
 } from './types/domain';
 import { DEFAULT_CENTER } from './utils/geo';
 
-function parseAlertHash(): string | null {
-  if (typeof window === 'undefined') return null;
+function parseDeepLinkHash(): {
+  alertId: string | null;
+  dogId: string | null;
+} {
+  if (typeof window === 'undefined') return { alertId: null, dogId: null };
   const hash = window.location.hash;
-  if (!hash.startsWith('#alert=')) return null;
-  return decodeURIComponent(hash.slice('#alert='.length)) || null;
+  if (hash.startsWith('#alert=')) {
+    return {
+      alertId: decodeURIComponent(hash.slice('#alert='.length)) || null,
+      dogId: null,
+    };
+  }
+  if (hash.startsWith('#dog=')) {
+    return {
+      alertId: null,
+      dogId: decodeURIComponent(hash.slice('#dog='.length)) || null,
+    };
+  }
+  return { alertId: null, dogId: null };
 }
 
 function SafePawsShell(): React.ReactElement {
-  const [activeTab, setActiveTab] = useState<TabId>('map');
+  const initialDeepLink = parseDeepLinkHash();
+  const [activeTab, setActiveTab] = useState<TabId>(() =>
+    initialDeepLink.dogId ? 'dogs' : 'map',
+  );
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true,
   );
@@ -75,10 +94,12 @@ function SafePawsShell(): React.ReactElement {
   const [vetOffers, setVetOffers] = useState<VetOffer[]>([]);
   const [watchZones, setWatchZones] = useState<WatchZone[]>([]);
 
-  const [focusedAlertId, setFocusedAlertId] = useState<string | null>(() =>
-    parseAlertHash(),
+  const [focusedAlertId, setFocusedAlertId] = useState<string | null>(
+    () => initialDeepLink.alertId,
   );
-  const [selectedDogId, setSelectedDogId] = useState<string | null>(null);
+  const [selectedDogId, setSelectedDogId] = useState<string | null>(
+    () => initialDeepLink.dogId,
+  );
   const [printDog, setPrintDog] = useState<DogPassport | null>(null);
   const [witnessModalAlert, setWitnessModalAlert] =
     useState<CaptureAlert | null>(null);
@@ -137,13 +158,16 @@ function SafePawsShell(): React.ReactElement {
     };
   }, []);
 
-  // Push notification deep-link handling (/#alert=<id>)
+  // Push notification & shared link deep-link handling (/#alert=<id> and /#dog=<id>)
   useEffect(() => {
     const onHashChange = () => {
-      const id = parseAlertHash();
-      if (id) {
+      const { alertId, dogId } = parseDeepLinkHash();
+      if (alertId) {
         setActiveTab('map');
-        setFocusedAlertId(id);
+        setFocusedAlertId(alertId);
+      } else if (dogId) {
+        setActiveTab('dogs');
+        setSelectedDogId(dogId);
       }
     };
     window.addEventListener('hashchange', onHashChange);
@@ -190,11 +214,26 @@ function SafePawsShell(): React.ReactElement {
     witnessesNeeded: boolean;
     note: string;
     linkedDogId?: string;
+    sourcePostUrl?: string;
   }) => {
     const res = await createCaptureAlert(payload);
     if (!res.ok) return { ok: false, error: res.error };
     setAlerts((prev) => [res.value, ...prev]);
     return { ok: true };
+  };
+
+  const handleUpdateAlertStatus = async (
+    alertId: string,
+    status: AlertResolutionStatus,
+  ) => {
+    const res = await updateAlertResolutionStatus(alertId, status);
+    if (res.ok) {
+      setAlerts((prev) =>
+        prev.map((a) =>
+          a.id === alertId ? { ...a, resolutionStatus: status } : a,
+        ),
+      );
+    }
   };
 
   const handleImOnMyWay = async (alert: CaptureAlert) => {
@@ -325,6 +364,7 @@ function SafePawsShell(): React.ReactElement {
             focusedAlertId={focusedAlertId}
             onCreateAlert={handleCreateAlert}
             onImOnMyWay={handleImOnMyWay}
+            onUpdateAlertStatus={handleUpdateAlertStatus}
             onOpenDogPassport={(dogId) => {
               setSelectedDogId(dogId);
               setActiveTab('dogs');

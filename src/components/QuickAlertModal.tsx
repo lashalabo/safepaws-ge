@@ -18,6 +18,7 @@ interface QuickAlertModalProps {
     witnessesNeeded: boolean;
     note: string;
     linkedDogId?: string;
+    sourcePostUrl?: string;
   }) => Promise<{ ok: boolean; error?: string }>;
   onClose: () => void;
 }
@@ -38,6 +39,7 @@ export function QuickAlertModal({
   const [witnessesNeeded, setWitnessesNeeded] = useState(true);
   const [note, setNote] = useState('');
   const [linkedDogId, setLinkedDogId] = useState('');
+  const [sourcePostUrl, setSourcePostUrl] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -72,6 +74,7 @@ export function QuickAlertModal({
       witnessesNeeded,
       note,
       linkedDogId: linkedDogId || undefined,
+      sourcePostUrl: sourcePostUrl.trim() || undefined,
     });
     setSubmitting(false);
     if (!res.ok) {
@@ -80,6 +83,7 @@ export function QuickAlertModal({
     }
     setNote('');
     setLinkedDogId('');
+    setSourcePostUrl('');
     onClose();
   };
 
@@ -215,6 +219,19 @@ export function QuickAlertModal({
                 </option>
               ))}
             </select>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-bold text-slate-700">
+              {t.map.quickAlertModal.sourcePostLabel}
+            </label>
+            <input
+              type="url"
+              value={sourcePostUrl}
+              onChange={(e) => setSourcePostUrl(e.target.value)}
+              placeholder={t.map.quickAlertModal.sourcePostPlaceholder}
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-brand-teal focus:outline-none"
+            />
           </div>
 
           <div className="flex gap-2 pt-1">

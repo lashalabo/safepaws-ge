@@ -8,6 +8,7 @@ import {
   MOCK_VETS,
 } from '../data/mockData';
 import type {
+  AlertResolutionStatus,
   BehavioralTier,
   CaptureAlert,
   ChatMessage,
@@ -24,6 +25,7 @@ import type {
   VetOfferType,
   WatchZone,
 } from '../types/domain';
+import { validateCommunityPostUrl } from '../utils/videoLinks';
 import { jitterCoordinates } from '../utils/geo';
 import {
   getAlertCooldownRemainingMs,
@@ -168,6 +170,7 @@ export interface CreateAlertInput {
   witnessesNeeded: boolean;
   note: string;
   linkedDogId?: string;
+  sourcePostUrl?: string;
 }
 
 export interface UpsertDogInput {
@@ -379,6 +382,11 @@ export async function listActiveAlerts(): Promise<CaptureAlert[]> {
       witnessesNeeded: Boolean(row.witnesses_needed),
       note: String(row.note ?? ''),
       linkedDogId: row.linked_dog_id ? String(row.linked_dog_id) : undefined,
+      sourcePostUrl: row.source_post_url
+        ? String(row.source_post_url)
+        : undefined,
+      resolutionStatus:
+        (row.resolution_status as AlertResolutionStatus) ?? 'active',
       responderCount: count,
       hasResponded: responded.has(id),
       createdAt: String(row.created_at),
@@ -399,6 +407,15 @@ export async function createCaptureAlert(
     };
   }
 
+  let validatedSourceUrl: string | undefined;
+  if (input.sourcePostUrl?.trim()) {
+    const check = validateCommunityPostUrl(input.sourcePostUrl);
+    if (!check.ok) {
+      return { ok: false, error: check.error };
+    }
+    validatedSourceUrl = check.value.url;
+  }
+
   const reporterHash = await getHashedSessionId();
   const createdAt = new Date();
   const expiresAt = new Date(createdAt.getTime() + 2 * 60 * 60_000);
@@ -411,6 +428,8 @@ export async function createCaptureAlert(
       witnessesNeeded: input.witnessesNeeded,
       note: input.note.trim(),
       linkedDogId: input.linkedDogId || undefined,
+      sourcePostUrl: validatedSourceUrl,
+      resolutionStatus: 'active',
       responderCount: 1,
       hasResponded: true,
       createdAt: createdAt.toISOString(),
@@ -430,6 +449,7 @@ export async function createCaptureAlert(
     p_note: input.note.trim(),
     p_linked_dog_id: input.linkedDogId || null,
     p_reporter_hash: reporterHash,
+    p_source_post_url: validatedSourceUrl ?? null,
   });
 
   if (error || !data) {
@@ -441,15 +461,12 @@ export async function createCaptureAlert(
 
   recordAlertPosted();
 
-  // Trigger Edge Function asynchronously to notify Watch Zones via Web Push
+  // Trigger Edge Function asynchronously to notify Watch Zones via Web Push & Telegram Bot
   supabase.functions
     .invoke('notify-watch-zones', {
       body: {
         alertId: data.id,
-        lat: input.lat,
-        lng: input.lng,
-        witnessesNeeded: input.witnessesNeeded,
-        note: input.note.trim(),
+        eventType: 'created',
       },
     })
     .catch(() => undefined);
@@ -463,12 +480,54 @@ export async function createCaptureAlert(
       witnessesNeeded: Boolean(data.witnesses_needed),
       note: String(data.note ?? ''),
       linkedDogId: data.linked_dog_id ? String(data.linked_dog_id) : undefined,
+      sourcePostUrl: data.source_post_url
+        ? String(data.source_post_url)
+        : undefined,
+      resolutionStatus:
+        (data.resolution_status as AlertResolutionStatus) ?? 'active',
       responderCount: 0,
       hasResponded: false,
       createdAt: String(data.created_at),
       expiresAt: String(data.expires_at),
     },
   };
+}
+
+export async function updateAlertResolutionStatus(
+  alertId: string,
+  status: AlertResolutionStatus,
+): Promise<Result<AlertResolutionStatus>> {
+  const sessionHash = await getHashedSessionId();
+
+  if (isMockMode() || !supabase) {
+    const existing = await listActiveAlerts();
+    const updated = existing.map((a) =>
+      a.id === alertId ? { ...a, resolutionStatus: status } : a,
+    );
+    writeJson(STORAGE_KEYS.alerts, updated);
+    return { ok: true, value: status };
+  }
+
+  const { error } = await supabase.rpc('update_alert_status', {
+    p_alert_id: alertId,
+    p_status: status,
+    p_session_hash: sessionHash,
+  });
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  supabase.functions
+    .invoke('notify-watch-zones', {
+      body: {
+        alertId,
+        eventType: 'status_updated',
+      },
+    })
+    .catch(() => undefined);
+
+  return { ok: true, value: status };
 }
 
 export async function respondToAlert(
@@ -538,6 +597,11 @@ export function subscribeActiveAlerts(
           linkedDogId: row.linked_dog_id
             ? String(row.linked_dog_id)
             : undefined,
+          sourcePostUrl: row.source_post_url
+            ? String(row.source_post_url)
+            : undefined,
+          resolutionStatus:
+            (row.resolution_status as AlertResolutionStatus) ?? 'active',
           responderCount: 0,
           hasResponded: false,
           createdAt: String(row.created_at),

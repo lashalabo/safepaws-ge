@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { validateExternalVideoLink } from '../videoLinks';
+import {
+  validateCommunityPostUrl,
+  validateExternalVideoLink,
+} from '../videoLinks';
 
 describe('validateExternalVideoLink', () => {
   it('accepts Telegram links', () => {
@@ -48,5 +51,19 @@ describe('validateExternalVideoLink', () => {
       validateExternalVideoLink('https://instagram.com/profile_only').ok,
     ).toBe(false);
     expect(validateExternalVideoLink('not a url').ok).toBe(false);
+  });
+});
+
+describe('validateCommunityPostUrl', () => {
+  it('accepts Facebook and Telegram post links while rejecting arbitrary domains', () => {
+    const fb = validateCommunityPostUrl(
+      'https://www.facebook.com/groups/tbilisi/posts/999',
+    );
+    const tg = validateCommunityPostUrl('https://t.me/safepaws_ge/55');
+    expect(fb.ok).toBe(true);
+    expect(tg.ok).toBe(true);
+    expect(
+      validateCommunityPostUrl('https://malicious.example.com/phish').ok,
+    ).toBe(false);
   });
 });

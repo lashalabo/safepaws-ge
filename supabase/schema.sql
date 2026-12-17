@@ -128,6 +128,9 @@ CREATE TABLE IF NOT EXISTS public.alerts (
   witnesses_needed BOOLEAN NOT NULL DEFAULT TRUE,
   note TEXT NOT NULL DEFAULT '',
   linked_dog_id UUID REFERENCES public.dogs(id) ON DELETE SET NULL,
+  source_post_url TEXT,
+  resolution_status TEXT NOT NULL DEFAULT 'active' CHECK (resolution_status IN ('active', 'dog_safe_indoors', 'van_left')),
+  resolved_at TIMESTAMPTZ,
   reporter_hash TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '2 hours')
@@ -426,7 +429,8 @@ CREATE OR REPLACE FUNCTION public.create_capture_alert(
   p_witnesses_needed BOOLEAN,
   p_note TEXT,
   p_linked_dog_id UUID,
-  p_reporter_hash TEXT
+  p_reporter_hash TEXT,
+  p_source_post_url TEXT DEFAULT NULL
 )
 RETURNS public.alerts
 LANGUAGE plpgsql
@@ -456,7 +460,8 @@ BEGIN
     witnesses_needed,
     note,
     linked_dog_id,
-    reporter_hash
+    reporter_hash,
+    source_post_url
   )
   VALUES (
     p_lat,
@@ -464,7 +469,8 @@ BEGIN
     COALESCE(p_witnesses_needed, TRUE),
     LEFT(COALESCE(p_note, ''), 500),
     p_linked_dog_id,
-    p_reporter_hash
+    p_reporter_hash,
+    NULLIF(LEFT(trim(COALESCE(p_source_post_url, '')), 500), '')
   )
   RETURNING * INTO v_inserted;
 
@@ -473,6 +479,42 @@ END;
 $$;
 
 GRANT EXECUTE ON FUNCTION public.create_capture_alert TO anon, authenticated;
+
+-- 11b. CROWD RESOLUTION STATUS UPDATE RPC ("Dog Safe Indoors" / "Van Left")
+CREATE OR REPLACE FUNCTION public.update_alert_status(
+  p_alert_id UUID,
+  p_status TEXT,
+  p_session_hash TEXT
+)
+RETURNS public.alerts
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_updated public.alerts;
+BEGIN
+  IF length(trim(coalesce(p_session_hash, ''))) < 8 THEN
+    RAISE EXCEPTION 'Invalid session hash';
+  END IF;
+
+  IF p_status NOT IN ('active', 'dog_safe_indoors', 'van_left') THEN
+    RAISE EXCEPTION 'Invalid alert status';
+  END IF;
+
+  UPDATE public.alerts
+  SET
+    resolution_status = p_status,
+    resolved_at = CASE WHEN p_status = 'active' THEN NULL ELSE NOW() END
+  WHERE id = p_alert_id
+    AND expires_at > NOW()
+  RETURNING * INTO v_updated;
+
+  RETURN v_updated;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.update_alert_status TO anon, authenticated;
 
 -- 12. IDEMPOTENT ANONYMOUS RESPONDER COUNTER RPC
 CREATE OR REPLACE FUNCTION public.respond_to_alert(
