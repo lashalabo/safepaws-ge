@@ -73,6 +73,31 @@ export function GuideScreen({
         <ExternalLink className="h-4 w-4 shrink-0" />
       </button>
 
+      {/* How to Use SafePaws GE (Step-by-Step Citizen Field Guide) */}
+      <section className="space-y-2.5 rounded-3xl border border-teal-200/80 bg-white p-4 shadow-sm">
+        <div>
+          <h3 className="text-sm font-extrabold text-brand-teal-dark">
+            {t.guide.howToUseTitle}
+          </h3>
+          <p className="text-xs text-slate-500">{t.guide.howToUseSubtitle}</p>
+        </div>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {t.guide.howToUseSteps.map((step) => (
+            <div
+              key={step.title}
+              className="rounded-2xl border border-teal-100 bg-pastel-mint/45 p-3"
+            >
+              <p className="text-xs font-extrabold text-slate-800">
+                {step.title}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-700">
+                {step.body}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Safe Documentation Rules */}
       <section className="space-y-2.5 rounded-3xl border border-purple-100/80 bg-white p-4 shadow-sm">
         <div className="flex items-center gap-2">

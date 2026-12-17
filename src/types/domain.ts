@@ -42,6 +42,9 @@ export interface DogPassport {
   name: BilingualText;
   earTagId: string;
   microchipId?: string;
+  distinctiveMarks?: string;
+  vetClinicName?: string;
+  sterilizationDate?: string;
   district: string;
   city: string;
   lat: number;

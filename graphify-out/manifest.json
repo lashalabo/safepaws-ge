@@ -30,15 +30,15 @@
     "semantic_hash": ""
   },
   "src/components/DogDetailModal.tsx": {
-    "mtime": 1797513236.1724672,
-    "seen": 1797513339.2805736,
-    "ast_hash": "2d7d498d1e0a0efa7a54ce5aee39ad9c",
+    "mtime": 1797515392.332671,
+    "seen": 1797515503.3196156,
+    "ast_hash": "6b04520e81aad28e5f1a44c8f40f3db7",
     "semantic_hash": ""
   },
   "src/components/DogFormModal.tsx": {
-    "mtime": 1797513236.292952,
-    "seen": 1797513339.280575,
-    "ast_hash": "4d623130d2bd3ed7a2a30d30bca0a663",
+    "mtime": 1797515392.1886275,
+    "seen": 1797515503.3196182,
+    "ast_hash": "b9972126d4bdfdf1728ec8bdcb1322bf",
     "semantic_hash": ""
   },
   "src/components/ErrorBoundary.tsx": {
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "src/components/PrintableDossier.tsx": {
-    "mtime": 1797497285.2604442,
-    "seen": 1797512571.1795294,
-    "ast_hash": "cd42f0cef213f731dd10cd584ecdc628",
+    "mtime": 1797515392.6332607,
+    "seen": 1797515503.321258,
+    "ast_hash": "747df83645a372db044d3849a2cc321c",
     "semantic_hash": ""
   },
   "src/components/QuickAlertModal.tsx": {
@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "src/data/mockData.ts": {
-    "mtime": 1797493207.8189619,
-    "seen": 1797512571.1795359,
-    "ast_hash": "b44583f95f97383839de6046fcd69c13",
+    "mtime": 1797515339.4037883,
+    "seen": 1797515503.3221836,
+    "ast_hash": "fc9b4bb21adf73962aa32f42d11f1e40",
     "semantic_hash": ""
   },
   "src/data/municipalFacilities.ts": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "src/i18n/en.ts": {
-    "mtime": 1797513291.0696225,
-    "seen": 1797513339.2825022,
-    "ast_hash": "56ab259d479122bfeb909ecd1e89fcdf",
+    "mtime": 1797515370.4201062,
+    "seen": 1797515503.3224995,
+    "ast_hash": "1a1a3356248ffdd2ab117cc9fd2f2819",
     "semantic_hash": ""
   },
   "src/i18n/index.tsx": {
@@ -120,9 +120,9 @@
     "semantic_hash": ""
   },
   "src/i18n/ka.ts": {
-    "mtime": 1797513291.2002482,
-    "seen": 1797513339.2828183,
-    "ast_hash": "c4f0cb530c296ed438e00948f7bf8138",
+    "mtime": 1797515371.2155728,
+    "seen": 1797515503.3228097,
+    "ast_hash": "c138d1b2d7d2a195b6f18a6945016824",
     "semantic_hash": ""
   },
   "src/index.css": {
@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "src/screens/DogsScreen.tsx": {
-    "mtime": 1797513291.6210318,
-    "seen": 1797513339.2833083,
-    "ast_hash": "8ae59725290c2b5620bbe18dca46f03b",
+    "mtime": 1797515392.4792845,
+    "seen": 1797515503.3233445,
+    "ast_hash": "f20cecb5b61c060e3eeb797023b7465b",
     "semantic_hash": ""
   },
   "src/screens/FosterScreen.tsx": {
@@ -150,9 +150,9 @@
     "semantic_hash": ""
   },
   "src/screens/GuideScreen.tsx": {
-    "mtime": 1797513291.4792926,
-    "seen": 1797513339.2833118,
-    "ast_hash": "18e15804c1bc1e5a1e3496f96ab29b02",
+    "mtime": 1797515392.7874444,
+    "seen": 1797515503.3236609,
+    "ast_hash": "be6b4a90c85a153f4abb757e22751313",
     "semantic_hash": ""
   },
   "src/screens/MapScreen.tsx": {
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "src/services/dataService.ts": {
-    "mtime": 1797510566.3874109,
-    "seen": 1797512571.1795573,
-    "ast_hash": "a0e57a070a207b4040ce5bb0d33c2b90",
+    "mtime": 1797515339.1407843,
+    "seen": 1797515503.3242807,
+    "ast_hash": "bbe5e9aeb8de7860ef7dc72993e5ab4d",
     "semantic_hash": ""
   },
   "src/services/supabaseClient.ts": {
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "src/types/domain.ts": {
-    "mtime": 1797509393.3245792,
-    "seen": 1797512571.1795623,
-    "ast_hash": "6022510901999056fbf5bbd705c6a6da",
+    "mtime": 1797515338.40415,
+    "seen": 1797515503.3248568,
+    "ast_hash": "5289cda869c10518bba0f165f5e036bc",
     "semantic_hash": ""
   },
   "src/utils/__tests__/geo.test.ts": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797492328.9628704,
-    "seen": 1797512571.1795938,
-    "ast_hash": "e108c81f332aa9773c01f95cecf3ef34",
+    "mtime": 1797514541.45419,
+    "seen": 1797515503.330355,
+    "ast_hash": "51f51aa98c947478e79b35b2eaa6cc74",
     "semantic_hash": ""
   },
   "index.html": {
@@ -345,6 +345,12 @@
     "mtime": 1797509796.778072,
     "seen": 1797512571.179605,
     "ast_hash": "d3fb4227e026b7dcea1a8b5fb25ea9a9",
+    "semantic_hash": ""
+  },
+  "CONTRIBUTING.md": {
+    "mtime": 1797514541.2759037,
+    "seen": 1797515503.3303525,
+    "ast_hash": "601016eb7348c0a92979fb9fec12ecab",
     "semantic_hash": ""
   },
   "package-lock.json": {

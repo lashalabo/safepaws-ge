@@ -33,6 +33,9 @@ export function DogFormModal({
   const [nameEn, setNameEn] = useState('');
   const [earTagId, setEarTagId] = useState('');
   const [microchipId, setMicrochipId] = useState('');
+  const [distinctiveMarks, setDistinctiveMarks] = useState('');
+  const [vetClinicName, setVetClinicName] = useState('');
+  const [sterilizationDate, setSterilizationDate] = useState('');
   const [city, setCity] = useState('Tbilisi');
   const [district, setDistrict] = useState('Saburtalo');
   const [lat, setLat] = useState(DEFAULT_CENTER[0]);
@@ -62,6 +65,9 @@ export function DogFormModal({
       setNameEn(initialDog.name.en);
       setEarTagId(initialDog.earTagId);
       setMicrochipId(initialDog.microchipId ?? '');
+      setDistinctiveMarks(initialDog.distinctiveMarks ?? '');
+      setVetClinicName(initialDog.vetClinicName ?? '');
+      setSterilizationDate(initialDog.sterilizationDate ?? '');
       setCity(initialDog.city);
       setDistrict(initialDog.district);
       setLat(initialDog.lat);
@@ -81,6 +87,9 @@ export function DogFormModal({
       setNameEn('');
       setEarTagId('');
       setMicrochipId('');
+      setDistinctiveMarks('');
+      setVetClinicName('');
+      setSterilizationDate('');
       setCity('Tbilisi');
       setDistrict('Saburtalo');
       setLat(DEFAULT_CENTER[0]);
@@ -174,6 +183,9 @@ export function DogFormModal({
       nameEn: nameEn.trim() || nameKa.trim(),
       earTagId: earTagId.trim() || 'UNTAGGED',
       microchipId: microchipId.trim() || undefined,
+      distinctiveMarks: distinctiveMarks.trim() || undefined,
+      vetClinicName: vetClinicName.trim() || undefined,
+      sterilizationDate: sterilizationDate.trim() || undefined,
       city: city.trim() || 'Tbilisi',
       district: district.trim() || 'Saburtalo',
       lat,
@@ -339,9 +351,12 @@ export function DogFormModal({
           </div>
 
           {/* Photos (Max 2, Client-side EXIF-stripped WebP <150 KB) */}
-          <div className="space-y-2 rounded-2xl border border-slate-200 p-3">
-            <p className="text-xs font-bold text-slate-700">
+          <div className="space-y-2 rounded-2xl border border-teal-200/80 bg-pastel-mint/35 p-3">
+            <p className="text-xs font-bold text-slate-800">
               {t.dogs.form.photosLabel}
+            </p>
+            <p className="rounded-xl bg-white/90 p-2 text-[11px] font-semibold leading-relaxed text-brand-teal-dark">
+              {t.dogs.form.photoGuide}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               {photos.map((src, idx) => (
@@ -429,6 +444,47 @@ export function DogFormModal({
                 {videoError ?? (!videoCheck?.ok ? videoCheck?.error : '')}
               </p>
             )}
+          </div>
+
+          {/* Permanent Distinctive Markings & Vet Record (Anti-Tag-Removal Proof) */}
+          <div className="space-y-2.5 rounded-2xl border border-amber-200/80 bg-pastel-cream/70 p-3">
+            <div>
+              <label className="mb-1 block text-xs font-extrabold text-amber-950">
+                {t.dogs.form.distinctiveMarks}
+              </label>
+              <input
+                type="text"
+                value={distinctiveMarks}
+                onChange={(e) => setDistinctiveMarks(e.target.value)}
+                placeholder={t.dogs.form.distinctiveMarksPlaceholder}
+                className="w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs focus:border-brand-teal focus:outline-none"
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-[11px] font-bold text-slate-700">
+                  {t.dogs.form.vetClinicName}
+                </label>
+                <input
+                  type="text"
+                  value={vetClinicName}
+                  onChange={(e) => setVetClinicName(e.target.value)}
+                  placeholder={t.dogs.form.vetClinicPlaceholder}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-brand-teal focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-bold text-slate-700">
+                  {t.dogs.form.sterilizationDate}
+                </label>
+                <input
+                  type="date"
+                  value={sterilizationDate}
+                  onChange={(e) => setSterilizationDate(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-brand-teal focus:outline-none"
+                />
+              </div>
+            </div>
           </div>
 
           {/* Medical & Rescue Flags */}

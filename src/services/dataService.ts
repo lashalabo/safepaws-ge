@@ -170,6 +170,9 @@ export interface UpsertDogInput {
   nameEn: string;
   earTagId: string;
   microchipId?: string;
+  distinctiveMarks?: string;
+  vetClinicName?: string;
+  sterilizationDate?: string;
   district: string;
   city: string;
   lat: number;
@@ -222,6 +225,15 @@ export async function listDogs(): Promise<DogPassport[]> {
     },
     earTagId: String(row.ear_tag_id ?? ''),
     microchipId: row.microchip_id ? String(row.microchip_id) : undefined,
+    distinctiveMarks: row.distinctive_marks
+      ? String(row.distinctive_marks)
+      : undefined,
+    vetClinicName: row.vet_clinic_name
+      ? String(row.vet_clinic_name)
+      : undefined,
+    sterilizationDate: row.sterilization_date
+      ? String(row.sterilization_date)
+      : undefined,
     district: String(row.district ?? ''),
     city: String(row.city ?? 'Tbilisi'),
     lat: Number(row.lat),
@@ -252,6 +264,9 @@ export async function upsertDog(
     name: { ka: input.nameKa.trim(), en: input.nameEn.trim() },
     earTagId: input.earTagId.trim(),
     microchipId: input.microchipId?.trim() || undefined,
+    distinctiveMarks: input.distinctiveMarks?.trim() || undefined,
+    vetClinicName: input.vetClinicName?.trim() || undefined,
+    sterilizationDate: input.sterilizationDate?.trim() || undefined,
     district: input.district.trim(),
     city: input.city.trim() || 'Tbilisi',
     lat: input.lat,
@@ -286,6 +301,9 @@ export async function upsertDog(
     name_en: passport.name.en,
     ear_tag_id: passport.earTagId,
     microchip_id: passport.microchipId ?? null,
+    distinctive_marks: passport.distinctiveMarks ?? '',
+    vet_clinic_name: passport.vetClinicName ?? null,
+    sterilization_date: passport.sterilizationDate ?? null,
     district: passport.district,
     city: passport.city,
     lat: passport.lat,

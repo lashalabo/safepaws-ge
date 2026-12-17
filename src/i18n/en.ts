@@ -180,6 +180,7 @@ export const en = {
           "• Dog's calm behavior (counters claims of aggression)",
           '• Van license plate',
           '• Exact time and street location (state aloud on video)',
+          '• Permanent body markings (coat/face/ear-notch — in case tag is removed later)',
         ],
       },
       {
@@ -204,7 +205,7 @@ export const en = {
     title: 'Dog Digital Passports',
     subtitle: 'Community registry with EXIF-stripped photos & external video proof',
     addDogBtn: 'Add Passport',
-    searchPlaceholder: 'Search name, ear-tag ID, microchip, district...',
+    searchPlaceholder: 'Search name, ear-tag ID, markings, microchip, district...',
     allDistricts: 'All Districts',
     allStatuses: 'All Statuses',
     allTiers: 'All Behavioral Tiers',
@@ -213,6 +214,8 @@ export const en = {
     sterilized: 'Sterilized',
     needsMedical: 'Needs Medical Care',
     urgentRescue: 'Urgent Rescue Needed',
+    distinctiveMarksLabel: 'Permanent Body Markings (If Tag Removed)',
+    vetRecordLabel: 'Vet Clinic / Sterilization Date',
     externalVideoBtn: 'Watch Behavior Video',
     exportDossierBtn: 'Export Printable Dossier',
     editBtn: 'Edit',
@@ -235,12 +238,20 @@ export const en = {
       nameEn: 'Name (English)',
       earTag: 'Ear-Tag ID',
       microchip: 'Microchip # (optional)',
+      distinctiveMarks: 'Permanent Markings (If Ear-Tag Removed)',
+      distinctiveMarksPlaceholder:
+        'e.g. White chest blaze, notch on left ear, scar on front paw...',
+      vetClinicName: 'Vaccinating Vet Clinic (optional)',
+      vetClinicPlaceholder: 'e.g. Municipal or private clinic name',
+      sterilizationDate: 'Vaccination / Sterilization Date',
       city: 'City',
       district: 'District / Neighborhood',
       lat: 'Last-Seen Latitude',
       lng: 'Last-Seen Longitude',
       useGps: 'Fill from GPS',
       photosLabel: 'Photos (Max 2, auto-compressed <150 KB WebP, EXIF stripped)',
+      photoGuide:
+        'Photo 1: Clear face + intact ear-tag. Photo 2: Full side coat markings or vet card (proves identity even if the plastic tag is removed).',
       addPhoto: 'Add Photo',
       compressing: 'Stripping EXIF & compressing to WebP...',
       videoForbidden:
@@ -262,6 +273,8 @@ export const en = {
       coordinates: 'Last-Seen GPS',
       videoProof: 'External Video Proof URL',
       medicalFlags: 'Medical & Vaccination Record',
+      antiTamperNotice:
+        'Anti-tamper proof: photos & permanent body markings were recorded prior to capture in SafePaws GE even if an ear-tag is later removed.',
       footerNote:
         'Generated locally in SafePaws GE (უსაფრთხო თათი) for citizen documentation and shelter identification.',
     },
@@ -340,6 +353,27 @@ export const en = {
     title: 'Legal Safety & Keep SafePaws Free',
     offlineReadyBadge: 'Saved Offline — Works Without Internet',
     openChecklistBtn: 'Open Rapid Witness Checklist',
+    howToUseTitle: 'How SafePaws GE Saves Dogs (4-Step Field Guide)',
+    howToUseSubtitle:
+      'Use these 4 steps so your neighborhood is ready before a capture van arrives:',
+    howToUseSteps: [
+      {
+        title: '1. Take 2 Smart Photos -> Build a Digital Passport',
+        body: 'Photo 1: dog face + intact ear-tag. Photo 2: unique coat markings, scars, or vet card. Add Permanent Markings text so the dog can still be identified if a plastic tag is removed.',
+      },
+      {
+        title: '2. Add a 10–20s Calm Behavior Video Link',
+        body: 'Post a short video on Telegram, TikTok, Instagram, or YouTube showing the dog is gentle, then paste the link into its Passport.',
+      },
+      {
+        title: '3. Install & Set Watch Zones (1–5 km)',
+        body: 'Tap Share -> Add to Home Screen (iPhone) or Install (Android), then tap the Bell icon to get push alerts when a capture van enters your area.',
+      },
+      {
+        title: '4. When a Van Appears: Alert, Protect, Film Safely',
+        body: 'Drop a Red Alert, share to Telegram so caretakers can bring calm dogs indoors, or tap "I\'m On My Way" and film from the sidewalk without blocking staff (avoiding the 2,000 GEL fine).',
+      },
+    ],
     legalSectionTitle: 'Safe, Non-Obstructive Documentation Rules',
     legalRules: [
       {

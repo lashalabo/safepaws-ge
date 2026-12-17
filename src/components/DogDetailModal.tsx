@@ -102,6 +102,27 @@ export function DogDetailModal({
             {dog.notes[lang]}
           </p>
 
+          {(dog.distinctiveMarks || dog.vetClinicName || dog.sterilizationDate) && (
+            <div className="space-y-1.5 rounded-2xl border border-amber-200 bg-pastel-cream/70 p-3 text-xs">
+              {dog.distinctiveMarks && (
+                <div>
+                  <span className="block font-extrabold text-amber-950">
+                    {t.dogs.distinctiveMarksLabel}:
+                  </span>
+                  <span className="text-slate-800">{dog.distinctiveMarks}</span>
+                </div>
+              )}
+              {(dog.vetClinicName || dog.sterilizationDate) && (
+                <div className="text-slate-700">
+                  <span className="font-bold">{t.dogs.vetRecordLabel}: </span>
+                  {[dog.vetClinicName, dog.sterilizationDate]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </div>
+              )}
+            </div>
+          )}
+
           <a
             href={buildGoogleMapsPinUrl(dog.lat, dog.lng)}
             target="_blank"

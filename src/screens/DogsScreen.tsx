@@ -53,6 +53,8 @@ export function DogsScreen({
         d.name.en.toLowerCase().includes(q) ||
         d.earTagId.toLowerCase().includes(q) ||
         (d.microchipId?.toLowerCase().includes(q) ?? false) ||
+        (d.distinctiveMarks?.toLowerCase().includes(q) ?? false) ||
+        (d.vetClinicName?.toLowerCase().includes(q) ?? false) ||
         d.district.toLowerCase().includes(q)
       );
     });

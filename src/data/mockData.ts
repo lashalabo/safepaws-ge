@@ -35,6 +35,10 @@ export const INITIAL_MOCK_DOGS: DogPassport[] = [
     name: { ka: 'ბუბა', en: 'Buba' },
     earTagId: 'TB-4821',
     microchipId: '900118000482101',
+    distinctiveMarks:
+      'თეთრი ლაქა მკერდზე, მარცხენა ყურზე პატარა ჭრილი / White chest blaze & small notch on left ear',
+    vetClinicName: 'Tati Low-Cost Sterilization Clinic',
+    sterilizationDate: '2025-10-14',
     district: 'Saburtalo',
     city: 'Tbilisi',
     lat: 41.7241,
@@ -57,6 +61,10 @@ export const INITIAL_MOCK_DOGS: DogPassport[] = [
     id: 'dog-vake-2',
     name: { ka: 'მარსი', en: 'Marsi' },
     earTagId: 'TB-3109',
+    distinctiveMarks:
+      'მოყავისფრო თათები, მარჯვენა წარბთან თეთრი ზოლი / Tan paws & white streak above right eye',
+    vetClinicName: 'VetHub Tbilisi',
+    sterilizationDate: '2025-08-22',
     district: 'Vake',
     city: 'Tbilisi',
     lat: 41.7094,
