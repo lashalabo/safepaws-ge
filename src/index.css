@@ -1,0 +1,151 @@
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background: linear-gradient(180deg, #f7f6fb 0%, #f4f9f8 100%);
+    color: #1f2937;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes alert-pulse-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes gps-halo-pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+.safepaws-pulse-marker {
+  position: relative;
+  width: 30px;
+  height: 30px;
+}
+
+.safepaws-pulse-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: rgba(223, 90, 109, 0.45);
+  animation: alert-pulse-ring 1.7s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+.safepaws-pulse-core {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  margin: 5px;
+  border-radius: 9999px;
+  background-color: #df5a6d;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(223, 90, 109, 0.42);
+}
+
+.safepaws-gps-dot {
+  position: relative;
+  width: 24px;
+  height: 24px;
+}
+
+.safepaws-gps-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: rgba(96, 165, 250, 0.45);
+  animation: gps-halo-pulse 2s ease-out infinite;
+}
+
+.safepaws-gps-core {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  margin: 5px;
+  border-radius: 9999px;
+  background-color: #3b82f6;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(59, 130, 246, 0.45);
+}
+
+/* Pastel Leaflet tile themes (scoped strictly to tile-pane so pins & popups stay crisp) */
+.map-style-pastel .leaflet-tile-pane {
+  filter: saturate(0.68) brightness(1.06) contrast(0.92) hue-rotate(-8deg);
+}
+
+.map-style-peach .leaflet-tile-pane {
+  filter: sepia(0.28) saturate(0.88) brightness(1.04) hue-rotate(-14deg);
+}
+
+.map-style-mint .leaflet-tile-pane {
+  filter: saturate(0.55) brightness(1.05) hue-rotate(18deg) contrast(0.94);
+}
+
+.map-style-classic .leaflet-tile-pane {
+  filter: none;
+}
+
+.leaflet-container {
+  font-family: inherit;
+  z-index: 1;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 1.25rem !important;
+  box-shadow: 0 12px 28px -8px rgba(30, 41, 59, 0.18) !important;
+}
+
+/* Printable Dog Dossier */
+.print-only-dossier {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-dossier {
+    display: block !important;
+  }
+}
