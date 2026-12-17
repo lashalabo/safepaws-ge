@@ -140,6 +140,33 @@ export interface VetEntry {
   services: BilingualText;
 }
 
+export type VetOfferType =
+  | 'free_vaccination'
+  | 'free_exam'
+  | 'free_sterilization'
+  | 'rescue_discount';
+
+export type VetEligibility = 'stray_rescues' | 'ear_tagged_only' | 'all_dogs';
+
+export interface VetOffer {
+  id: string;
+  vetId?: string;
+  clinicName: string;
+  city: string;
+  contactPhone: string;
+  offerType: VetOfferType;
+  eligibility: VetEligibility;
+  exclusions: BilingualText;
+  scheduleNote: BilingualText;
+  validUntil: string;
+  isActive: boolean;
+  isVerified: boolean;
+  createdBy?: string;
+  endedReportsCount: number;
+  hasReportedEnded?: boolean;
+  createdAt: string;
+}
+
 export interface RegionPreset {
   id: string;
   labelKa: string;

@@ -15,23 +15,28 @@ import { VetsScreen } from './screens/VetsScreen';
 import {
   createCaptureAlert,
   createFosterHost,
+  createVetOffer,
   deleteWatchZone,
   getCurrentUser,
   listActiveAlerts,
   listDogs,
   listPublicFosters,
   listSponsorships,
+  listVetOffers,
   listVets,
   listWatchZones,
   pledgeSponsorship,
+  reportVetOfferEnded,
   respondToAlert,
   saveWatchZone,
   sendMagicLink,
   signOutUser,
   subscribeAuthState,
+  toggleVetOfferActive,
   upsertDog,
   type AuthUserSummary,
   type CreateFosterInput,
+  type CreateVetOfferInput,
   type UpsertDogInput,
 } from './services/dataService';
 import type {
@@ -41,6 +46,7 @@ import type {
   SponsorshipNeed,
   TabId,
   VetEntry,
+  VetOffer,
   WatchZone,
 } from './types/domain';
 import { DEFAULT_CENTER } from './utils/geo';
@@ -66,6 +72,7 @@ function SafePawsShell(): React.ReactElement {
   const [fosters, setFosters] = useState<PublicFosterHost[]>([]);
   const [sponsorships, setSponsorships] = useState<SponsorshipNeed[]>([]);
   const [vets, setVets] = useState<VetEntry[]>([]);
+  const [vetOffers, setVetOffers] = useState<VetOffer[]>([]);
   const [watchZones, setWatchZones] = useState<WatchZone[]>([]);
 
   const [focusedAlertId, setFocusedAlertId] = useState<string | null>(() =>
@@ -83,12 +90,13 @@ function SafePawsShell(): React.ReactElement {
   });
 
   const refreshData = useCallback(async () => {
-    const [d, a, f, s, v, wz, user] = await Promise.all([
+    const [d, a, f, s, v, vo, wz, user] = await Promise.all([
       listDogs(),
       listActiveAlerts(),
       listPublicFosters(),
       listSponsorships(),
       listVets(),
+      listVetOffers(),
       listWatchZones(),
       getCurrentUser(),
     ]);
@@ -97,6 +105,7 @@ function SafePawsShell(): React.ReactElement {
     setFosters(f);
     setSponsorships(s);
     setVets(v);
+    setVetOffers(vo);
     setWatchZones(wz);
     setAuthUser(user);
   }, []);
@@ -232,6 +241,45 @@ function SafePawsShell(): React.ReactElement {
     setSponsorships(next);
   };
 
+  const handleCreateVetOffer = async (input: CreateVetOfferInput) => {
+    const res = await createVetOffer(input);
+    if (!res.ok) return { ok: false, error: res.error };
+    const refreshed = await listVetOffers();
+    setVetOffers(refreshed);
+    return { ok: true };
+  };
+
+  const handleToggleVetOffer = async (
+    offerId: string,
+    nextActive: boolean,
+  ) => {
+    const res = await toggleVetOfferActive(offerId, nextActive);
+    if (res.ok) {
+      setVetOffers((prev) =>
+        prev.map((o) => (o.id === offerId ? { ...o, isActive: nextActive } : o)),
+      );
+    }
+  };
+
+  const handleReportVetOfferEnded = async (offerId: string) => {
+    const res = await reportVetOfferEnded(offerId);
+    if (res.ok) {
+      setVetOffers((prev) =>
+        prev
+          .map((o) =>
+            o.id === offerId
+              ? {
+                  ...o,
+                  endedReportsCount: res.value,
+                  hasReportedEnded: true,
+                }
+              : o,
+          )
+          .filter((o) => o.endedReportsCount < 3),
+      );
+    }
+  };
+
   const handleSaveWatchZone = async (
     zone: Omit<WatchZone, 'id' | 'createdAt'>,
     pushSub?: PushSubscriptionJSON | null,
@@ -306,7 +354,17 @@ function SafePawsShell(): React.ReactElement {
           />
         )}
 
-        {activeTab === 'vets' && <VetsScreen vets={vets} />}
+        {activeTab === 'vets' && (
+          <VetsScreen
+            vets={vets}
+            vetOffers={vetOffers}
+            currentUserId={authUser?.id}
+            onOpenAuth={() => setAuthModalOpen(true)}
+            onCreateOffer={handleCreateVetOffer}
+            onToggleOfferActive={handleToggleVetOffer}
+            onReportOfferEnded={handleReportVetOfferEnded}
+          />
+        )}
 
         {activeTab === 'guide' && (
           <GuideScreen

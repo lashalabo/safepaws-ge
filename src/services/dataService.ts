@@ -4,6 +4,7 @@ import {
   INITIAL_MOCK_DOGS,
   INITIAL_MOCK_FOSTERS,
   INITIAL_MOCK_SPONSORSHIPS,
+  INITIAL_MOCK_VET_OFFERS,
   MOCK_VETS,
 } from '../data/mockData';
 import type {
@@ -17,7 +18,10 @@ import type {
   Result,
   SponsorshipNeed,
   VetCategory,
+  VetEligibility,
   VetEntry,
+  VetOffer,
+  VetOfferType,
   WatchZone,
 } from '../types/domain';
 import { jitterCoordinates } from '../utils/geo';
@@ -35,6 +39,8 @@ const STORAGE_KEYS = {
   watchZones: 'safepaws_watch_zones_v1',
   fosters: 'safepaws_mock_fosters_v1',
   sponsorships: 'safepaws_mock_sponsorships_v1',
+  vetOffers: 'safepaws_mock_vet_offers_v1',
+  reportedVetOffers: 'safepaws_reported_vet_offers_v1',
   chat: 'safepaws_mock_chat_v1',
   mockUser: 'safepaws_mock_user_v1',
 };
@@ -943,4 +949,237 @@ export async function listVets(): Promise<VetEntry[]> {
       en: String(row.services_en ?? ''),
     },
   }));
+}
+
+// ---------- VERIFIED CLINIC FREE CARE OFFERS ----------
+
+export interface CreateVetOfferInput {
+  vetId?: string;
+  clinicName: string;
+  city: string;
+  contactPhone: string;
+  offerType: VetOfferType;
+  eligibility: VetEligibility;
+  exclusionsKa: string;
+  exclusionsEn: string;
+  scheduleNoteKa: string;
+  scheduleNoteEn: string;
+  validUntil: string;
+}
+
+function mapVetOfferRow(
+  row: Record<string, unknown>,
+  reportedSet: Set<string>,
+): VetOffer {
+  const id = String(row.id);
+  return {
+    id,
+    vetId: row.vet_id ? String(row.vet_id) : undefined,
+    clinicName: String(row.clinic_name ?? ''),
+    city: String(row.city ?? 'Tbilisi'),
+    contactPhone: String(row.contact_phone ?? ''),
+    offerType: (row.offer_type as VetOfferType) ?? 'free_exam',
+    eligibility: (row.eligibility as VetEligibility) ?? 'stray_rescues',
+    exclusions: {
+      ka: String(row.exclusions_ka ?? ''),
+      en: String(row.exclusions_en ?? ''),
+    },
+    scheduleNote: {
+      ka: String(row.schedule_note_ka ?? ''),
+      en: String(row.schedule_note_en ?? ''),
+    },
+    validUntil: String(row.valid_until ?? ''),
+    isActive: Boolean(row.is_active),
+    isVerified: Boolean(row.is_verified),
+    createdBy: row.created_by ? String(row.created_by) : undefined,
+    endedReportsCount: Number(row.ended_reports_count ?? 0),
+    hasReportedEnded: reportedSet.has(id),
+    createdAt: String(row.created_at ?? new Date().toISOString()),
+  };
+}
+
+export async function listVetOffers(): Promise<VetOffer[]> {
+  const reportedIds = readJson<string[]>(STORAGE_KEYS.reportedVetOffers, []);
+  const reportedSet = new Set(reportedIds);
+
+  if (isMockMode() || !supabase) {
+    const today = new Date().toISOString().slice(0, 10);
+    const items = readJson(STORAGE_KEYS.vetOffers, INITIAL_MOCK_VET_OFFERS);
+    return items
+      .filter((o) => o.validUntil >= today && o.endedReportsCount < 3)
+      .map((o) => ({ ...o, hasReportedEnded: reportedSet.has(o.id) }));
+  }
+
+  const { data, error } = await supabase
+    .from('vet_offers')
+    .select('*')
+    .order('is_verified', { ascending: false })
+    .order('created_at', { ascending: false });
+
+  if (error || !data) {
+    return [];
+  }
+
+  return data.map((row) =>
+    mapVetOfferRow(row as Record<string, unknown>, reportedSet),
+  );
+}
+
+export async function createVetOffer(
+  input: CreateVetOfferInput,
+): Promise<Result<VetOffer>> {
+  const today = new Date().toISOString().slice(0, 10);
+  if (!input.clinicName.trim() || !input.contactPhone.trim()) {
+    return {
+      ok: false,
+      error: 'Clinic name and verification phone number are required.',
+    };
+  }
+  if (!input.scheduleNoteKa.trim() && !input.scheduleNoteEn.trim()) {
+    return {
+      ok: false,
+      error: 'Please specify the days, hours, or daily slot limit.',
+    };
+  }
+  if (!input.validUntil || input.validUntil < today) {
+    return {
+      ok: false,
+      error: 'Valid-until date must be today or in the future.',
+    };
+  }
+
+  const schedKa = (input.scheduleNoteKa || input.scheduleNoteEn).trim();
+  const schedEn = (input.scheduleNoteEn || input.scheduleNoteKa).trim();
+  const exclKa = (input.exclusionsKa || input.exclusionsEn).trim();
+  const exclEn = (input.exclusionsEn || input.exclusionsKa).trim();
+
+  if (isMockMode() || !supabase) {
+    const user = await getCurrentUser();
+    const created: VetOffer = {
+      id: `offer-${Date.now()}`,
+      vetId: input.vetId || undefined,
+      clinicName: input.clinicName.trim(),
+      city: input.city.trim() || 'Tbilisi',
+      contactPhone: input.contactPhone.trim(),
+      offerType: input.offerType,
+      eligibility: input.eligibility,
+      exclusions: { ka: exclKa, en: exclEn },
+      scheduleNote: { ka: schedKa, en: schedEn },
+      validUntil: input.validUntil,
+      isActive: true,
+      isVerified: false,
+      createdBy: user?.id ?? 'mock-vet-user',
+      endedReportsCount: 0,
+      hasReportedEnded: false,
+      createdAt: new Date().toISOString(),
+    };
+    const current = readJson<VetOffer[]>(
+      STORAGE_KEYS.vetOffers,
+      INITIAL_MOCK_VET_OFFERS,
+    );
+    writeJson(STORAGE_KEYS.vetOffers, [created, ...current]);
+    return { ok: true, value: created };
+  }
+
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData.user) {
+    return {
+      ok: false,
+      error: 'Sign in required to submit a clinic free-care offer.',
+    };
+  }
+
+  const { data: inserted, error } = await supabase
+    .from('vet_offers')
+    .insert({
+      vet_id: input.vetId || null,
+      clinic_name: input.clinicName.trim(),
+      city: input.city.trim() || 'Tbilisi',
+      contact_phone: input.contactPhone.trim(),
+      offer_type: input.offerType,
+      eligibility: input.eligibility,
+      exclusions_ka: exclKa,
+      exclusions_en: exclEn,
+      schedule_note_ka: schedKa,
+      schedule_note_en: schedEn,
+      valid_until: input.validUntil,
+      is_active: true,
+      is_verified: false,
+      ended_reports_count: 0,
+      created_by: userData.user.id,
+    })
+    .select('*')
+    .single();
+
+  if (error || !inserted) {
+    return { ok: false, error: error?.message ?? 'Failed to submit clinic offer' };
+  }
+
+  return {
+    ok: true,
+    value: mapVetOfferRow(inserted as Record<string, unknown>, new Set()),
+  };
+}
+
+export async function toggleVetOfferActive(
+  offerId: string,
+  nextActive: boolean,
+): Promise<Result<boolean>> {
+  if (isMockMode() || !supabase) {
+    const current = readJson<VetOffer[]>(
+      STORAGE_KEYS.vetOffers,
+      INITIAL_MOCK_VET_OFFERS,
+    );
+    writeJson(
+      STORAGE_KEYS.vetOffers,
+      current.map((o) =>
+        o.id === offerId ? { ...o, isActive: nextActive } : o,
+      ),
+    );
+    return { ok: true, value: nextActive };
+  }
+
+  const { error } = await supabase
+    .from('vet_offers')
+    .update({ is_active: nextActive })
+    .eq('id', offerId);
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+  return { ok: true, value: nextActive };
+}
+
+export async function reportVetOfferEnded(
+  offerId: string,
+): Promise<Result<number>> {
+  const reported = readJson<string[]>(STORAGE_KEYS.reportedVetOffers, []);
+  if (!reported.includes(offerId)) {
+    writeJson(STORAGE_KEYS.reportedVetOffers, [...reported, offerId]);
+  }
+
+  if (isMockMode() || !supabase) {
+    const current = readJson<VetOffer[]>(
+      STORAGE_KEYS.vetOffers,
+      INITIAL_MOCK_VET_OFFERS,
+    );
+    let updatedCount = 1;
+    const next = current.map((o) => {
+      if (o.id !== offerId) return o;
+      updatedCount = o.endedReportsCount + 1;
+      return { ...o, endedReportsCount: updatedCount };
+    });
+    writeJson(STORAGE_KEYS.vetOffers, next);
+    return { ok: true, value: updatedCount };
+  }
+
+  const { data, error } = await supabase.rpc('report_vet_offer_ended', {
+    p_offer_id: offerId,
+    p_session_hash: getHashedSessionId(),
+  });
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+  return { ok: true, value: Number(data ?? 1) };
 }

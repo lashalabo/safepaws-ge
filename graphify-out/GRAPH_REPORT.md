@@ -1,17 +1,17 @@
 # Graph Report - paw patrol  (2026-12-17)
 
 ## Corpus Check
-- 53 files · ~32,923 words
+- 56 files · ~37,925 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .example 1)
 
 ## Summary
-- 360 nodes · 862 edges · 20 communities (16 shown, 4 thin omitted)
-- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 2 edges (avg confidence: 0.85)
+- 382 nodes · 947 edges · 23 communities (18 shown, 5 thin omitted)
+- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 3 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `40f3cc4d`
+- Built from commit: `83e09243`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,6 +23,7 @@
 - package.json
 - compilerOptions
 - compilerOptions
+- domain.ts
 - dependencies
 - sw.ts
 - imageCompression.ts
@@ -33,55 +34,57 @@
 - vercel.json
 - index.tsx
 - QuickAlertModal.tsx
+- WatchZoneModal.tsx
+- vitest
 
 ## God Nodes (most connected - your core abstractions)
-1. `useI18n()` - 35 edges
-2. `SafePawsShell()` - 33 edges
-3. `isMockMode()` - 28 edges
-4. `react` - 23 edges
+1. `SafePawsShell()` - 37 edges
+2. `useI18n()` - 37 edges
+3. `isMockMode()` - 34 edges
+4. `react` - 24 edges
 5. `DogPassport` - 20 edges
-6. `lucide-react` - 18 edges
+6. `lucide-react` - 19 edges
 7. `compilerOptions` - 17 edges
-8. `compilerOptions` - 14 edges
-9. `MapScreen()` - 13 edges
-10. `writeJson()` - 11 edges
+8. `readJson()` - 14 edges
+9. `writeJson()` - 14 edges
+10. `compilerOptions` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `subscribeActiveAlerts()` --calls--> `isMockMode()`  [EXTRACTED]
-  src/services/dataService.ts → src/services/supabaseClient.ts
-- `PrintableDossierProps` --references--> `DogPassport`  [EXTRACTED]
-  src/components/PrintableDossier.tsx → src/types/domain.ts
-- `DogDetailModalProps` --references--> `DogPassport`  [EXTRACTED]
-  src/components/DogDetailModal.tsx → src/types/domain.ts
-- `DogDetailModal()` --calls--> `useI18n()`  [EXTRACTED]
-  src/components/DogDetailModal.tsx → src/i18n/index.tsx
-- `DogDetailModal()` --calls--> `buildGoogleMapsPinUrl()`  [EXTRACTED]
-  src/components/DogDetailModal.tsx → src/utils/geo.ts
+- `handleSend()` --calls--> `sendChatMessage()`  [EXTRACTED]
+  src/components/FosterChatModal.tsx → src/services/dataService.ts
+- `QuickAlertModalProps` --references--> `DogPassport`  [EXTRACTED]
+  src/components/QuickAlertModal.tsx → src/types/domain.ts
+- `SafePawsShell()` --calls--> `BottomNav()`  [EXTRACTED]
+  src/App.tsx → src/components/BottomNav.tsx
+- `SafePawsShell()` --calls--> `InstallBanner()`  [EXTRACTED]
+  src/App.tsx → src/components/InstallBanner.tsx
+- `SafePawsShell()` --calls--> `PrintableDossier()`  [EXTRACTED]
+  src/App.tsx → src/components/PrintableDossier.tsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (20 total, 4 thin omitted)
+## Communities (23 total, 5 thin omitted)
 
 ### Community 0 - "useI18n"
-Cohesion: 0.12
-Nodes (28): lucide-react, DogDetailModal(), DogDetailModalProps, DogFormModal(), handleSubmit(), DogFormModalProps, QuickAlertModalProps, urlBase64ToUint8Array() (+20 more)
+Cohesion: 0.14
+Nodes (23): lucide-react, BottomNav(), BottomNavProps, DogDetailModal(), DogDetailModalProps, DogFormModal(), handleSubmit(), DogFormModalProps (+15 more)
 
 ### Community 1 - "App.tsx"
-Cohesion: 0.09
-Nodes (47): App(), parseAlertHash(), SafePawsShell(), handleCreateFoster(), handleDeleteWatchZone(), handleImOnMyWay(), handlePledge(), handleSaveDog() (+39 more)
+Cohesion: 0.11
+Nodes (52): parseAlertHash(), SafePawsShell(), handleCreateAlert(), handleCreateFoster(), handleCreateVetOffer(), handleDeleteWatchZone(), handleImOnMyWay(), handlePledge() (+44 more)
 
 ### Community 2 - "MapScreen.tsx"
 Cohesion: 0.08
-Nodes (36): MapStyleId, MapStyleSwitcher(), MapStyleSwitcherProps, STYLE_OPTIONS, PrintableDossierProps, handleShareTelegram(), RapidWitnessModalProps, MUNICIPAL_FACILITIES (+28 more)
+Nodes (36): MapStyleId, MapStyleSwitcher(), MapStyleSwitcherProps, STYLE_OPTIONS, RapidWitnessModal(), handleShareTelegram(), RapidWitnessModalProps, MUNICIPAL_FACILITIES (+28 more)
 
 ### Community 3 - "dataService.ts"
-Cohesion: 0.11
-Nodes (30): FosterChatModal(), handleSend(), FosterChatModalProps, gldaniJitter, INITIAL_MOCK_ALERTS, INITIAL_MOCK_CHAT, INITIAL_MOCK_DOGS, INITIAL_MOCK_FOSTERS (+22 more)
+Cohesion: 0.09
+Nodes (26): FosterChatModal(), handleSend(), FosterChatModalProps, gldaniJitter, INITIAL_MOCK_ALERTS, INITIAL_MOCK_CHAT, INITIAL_MOCK_DOGS, INITIAL_MOCK_FOSTERS (+18 more)
 
 ### Community 4 - "package.json"
-Cohesion: 0.10
-Nodes (24): description, devDependencies, autoprefixer@^10.4.20, jsdom@^25.0.1, postcss@^8.4.49, tailwindcss@^3.4.17, @types/leaflet@^1.9.12, @types/react@^18.3.18 (+16 more)
+Cohesion: 0.12
+Nodes (22): description, devDependencies, autoprefixer@^10.4.20, jsdom@^25.0.1, postcss@^8.4.49, tailwindcss@^3.4.17, @types/leaflet@^1.9.12, @types/react@^18.3.18 (+14 more)
 
 ### Community 5 - "compilerOptions"
 Cohesion: 0.10
@@ -91,17 +94,21 @@ Nodes (19): compilerOptions, allowImportingTsExtensions, isolatedModules, jsx, l
 Cohesion: 0.12
 Nodes (15): compilerOptions, allowImportingTsExtensions, isolatedModules, lib, module, moduleResolution, noEmit, noUncheckedIndexedAccess (+7 more)
 
+### Community 7 - "domain.ts"
+Cohesion: 0.14
+Nodes (18): defaultValidUntilDate(), maxValidUntilDate(), VetOfferModal(), VetOfferModalProps, VetsScreen(), VetsScreenProps, CreateVetOfferInput, BilingualText (+10 more)
+
 ### Community 8 - "dependencies"
-Cohesion: 0.15
-Nodes (13): dependencies, leaflet@^1.9.4, lucide-react@^0.468.0, react@^18.3.1, react-dom@^18.3.1, react-leaflet@^4.2.1, @supabase/supabase-js@^2.47.10, zod@^3.24.1 (+5 more)
+Cohesion: 0.18
+Nodes (11): dependencies, leaflet@^1.9.4, lucide-react@^0.468.0, react@^18.3.1, react-leaflet@^4.2.1, workbox-expiration@^7.3.0, zod@^3.24.1, leaflet (+3 more)
 
 ### Community 9 - "sw.ts"
-Cohesion: 0.15
-Nodes (12): workbox-core@^7.3.0, workbox-expiration@^7.3.0, workbox-precaching@^7.3.0, workbox-routing@^7.3.0, workbox-strategies@^7.3.0, workbox-core, workbox-expiration, workbox-precaching (+4 more)
+Cohesion: 0.18
+Nodes (10): workbox-core@^7.3.0, workbox-precaching@^7.3.0, workbox-routing@^7.3.0, workbox-strategies@^7.3.0, workbox-core, workbox-precaching, workbox-routing, workbox-strategies (+2 more)
 
 ### Community 10 - "imageCompression.ts"
-Cohesion: 0.22
-Nodes (11): handlePhotoUpload(), supabase, blobToDataUrl(), calculateScaledDimensions(), canvasToBlob(), CompressedImageResult, compressImageToWebP(), ImageCompressionOptions (+3 more)
+Cohesion: 0.18
+Nodes (13): @supabase/supabase-js@^2.47.10, @supabase/supabase-js, handlePhotoUpload(), supabase, blobToDataUrl(), calculateScaledDimensions(), canvasToBlob(), CompressedImageResult (+5 more)
 
 ### Community 11 - "2. Free Deployment Guide ($0/month)"
 Cohesion: 0.14
@@ -121,29 +128,33 @@ Nodes (3): AlertPayload, corsHeaders, WatchZoneMatch
 
 ### Community 19 - "index.tsx"
 Cohesion: 0.11
-Nodes (13): react, BottomNavProps, ErrorBoundary, ErrorBoundaryState, en, TranslationDict, I18nContext, I18nContextValue (+5 more)
+Nodes (14): react-dom@^18.3.1, react, react-dom, App(), ErrorBoundary, ErrorBoundaryState, en, TranslationDict (+6 more)
 
 ### Community 20 - "QuickAlertModal.tsx"
 Cohesion: 0.29
-Nodes (8): handleCreateAlert(), QuickAlertModal(), createCaptureAlert(), generateRandomId(), getAlertCooldownRemainingMs(), getAnonymousSessionId(), getHashedSessionId(), recordAlertPosted()
+Nodes (6): QuickAlertModal(), QuickAlertModalProps, generateRandomId(), getAlertCooldownRemainingMs(), getAnonymousSessionId(), recordAlertPosted()
+
+### Community 21 - "WatchZoneModal.tsx"
+Cohesion: 0.38
+Nodes (6): urlBase64ToUint8Array(), WatchZoneModal(), handleSave(), WatchZoneModalProps, MapScreenProps, WatchZone
 
 ## Knowledge Gaps
-- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `index.tsx` to `useI18n`, `App.tsx`, `MapScreen.tsx`, `dataService.ts`, `package.json`, `dependencies`?**
-  _High betweenness centrality (0.134) - this node is a cross-community bridge._
+- **Why does `react` connect `index.tsx` to `useI18n`, `App.tsx`, `MapScreen.tsx`, `dataService.ts`, `package.json`, `domain.ts`, `dependencies`, `QuickAlertModal.tsx`, `WatchZoneModal.tsx`?**
+  _High betweenness centrality (0.128) - this node is a cross-community bridge._
 - **Should `useI18n` be split into smaller, more focused modules?**
-  _Cohesion score 0.12091038406827881 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `useI18n` to `App.tsx`, `MapScreen.tsx`, `dataService.ts`, `package.json`, `dependencies`, `index.tsx`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+  _Cohesion score 0.13825757575757575 - nodes in this community are weakly interconnected._
+- **Why does `lucide-react` connect `useI18n` to `App.tsx`, `MapScreen.tsx`, `dataService.ts`, `package.json`, `domain.ts`, `dependencies`, `QuickAlertModal.tsx`, `WatchZoneModal.tsx`?**
+  _High betweenness centrality (0.061) - this node is a cross-community bridge._
 - **Should `App.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.08590441621294616 - nodes in this community are weakly interconnected._
-- **Why does `useI18n()` connect `App.tsx` to `useI18n`, `MapScreen.tsx`, `dataService.ts`, `index.tsx`, `QuickAlertModal.tsx`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+  _Cohesion score 0.11046171829339567 - nodes in this community are weakly interconnected._
+- **Why does `useI18n()` connect `useI18n` to `App.tsx`, `MapScreen.tsx`, `dataService.ts`, `domain.ts`, `index.tsx`, `QuickAlertModal.tsx`, `WatchZoneModal.tsx`?**
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
 - **Should `MapScreen.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.0797872340425532 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07653061224489796 - nodes in this community are weakly interconnected._
 - **Should `dataService.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.10756302521008404 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09425287356321839 - nodes in this community are weakly interconnected._

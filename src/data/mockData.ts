@@ -5,6 +5,7 @@ import type {
   PublicFosterHost,
   SponsorshipNeed,
   VetEntry,
+  VetOffer,
 } from '../types/domain';
 import { jitterCoordinates } from '../utils/geo';
 
@@ -978,5 +979,30 @@ export const MOCK_VETS: VetEntry[] = [
       ka: 'ვაქცინაცია, ჩიპირება, ამბულატორიული მკურნალობა',
       en: 'Vaccination, microchipping, outpatient treatment',
     },
+  },
+];
+
+export const INITIAL_MOCK_VET_OFFERS: VetOffer[] = [
+  {
+    id: 'offer-mock-1',
+    vetId: 'vet-tbilisi-veterinarium',
+    clinicName: 'Veterinarium (Mock Demo)',
+    city: 'Tbilisi',
+    contactPhone: '+995 32 206 05 95',
+    offerType: 'free_exam',
+    eligibility: 'stray_rescues',
+    exclusions: {
+      ka: 'სისხლის ანალიზები და რენტგენი ფასიანია',
+      en: 'Bloodwork & X-rays are billed separately',
+    },
+    scheduleNote: {
+      ka: 'ორშ/ოთხ 11:00–14:00 · დღეში მაქს. 3 მიუსაფარი ძაღლი (დარეკეთ წინასწარ)',
+      en: 'Mon/Wed 11:00–14:00 · max 3 stray rescues/day (call first)',
+    },
+    validUntil: new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10),
+    isActive: true,
+    isVerified: true,
+    endedReportsCount: 0,
+    createdAt: new Date().toISOString(),
   },
 ];

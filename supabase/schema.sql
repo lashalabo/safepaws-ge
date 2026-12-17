@@ -638,6 +638,144 @@ $$;
 
 REVOKE ALL ON FUNCTION public.find_matching_watch_zones FROM PUBLIC, anon, authenticated;
 
+-- 15b. VERIFIED CLINIC FREE CARE OFFERS (anti-spam gated + crowd-flagged expiry)
+CREATE TABLE IF NOT EXISTS public.vet_offers (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  vet_id UUID REFERENCES public.vets(id) ON DELETE SET NULL,
+  clinic_name TEXT NOT NULL,
+  city TEXT NOT NULL DEFAULT 'Tbilisi',
+  contact_phone TEXT NOT NULL,
+  offer_type TEXT NOT NULL CHECK (offer_type IN ('free_vaccination', 'free_exam', 'free_sterilization', 'rescue_discount')),
+  eligibility TEXT NOT NULL CHECK (eligibility IN ('stray_rescues', 'ear_tagged_only', 'all_dogs')),
+  exclusions_ka TEXT NOT NULL DEFAULT '',
+  exclusions_en TEXT NOT NULL DEFAULT '',
+  schedule_note_ka TEXT NOT NULL,
+  schedule_note_en TEXT NOT NULL,
+  valid_until DATE NOT NULL,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+  ended_reports_count INTEGER NOT NULL DEFAULT 0,
+  created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.vet_offers ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public view active verified vet offers or own submissions" ON public.vet_offers;
+CREATE POLICY "Public view active verified vet offers or own submissions"
+  ON public.vet_offers FOR SELECT
+  TO anon, authenticated
+  USING (
+    (
+      is_verified = TRUE
+      AND is_active = TRUE
+      AND valid_until >= CURRENT_DATE
+      AND ended_reports_count < 3
+    )
+    OR created_by = (SELECT auth.uid())
+    OR EXISTS (
+      SELECT 1 FROM public.profiles p
+      WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin'
+    )
+  );
+
+DROP POLICY IF EXISTS "Authenticated users submit unverified vet offers" ON public.vet_offers;
+CREATE POLICY "Authenticated users submit unverified vet offers"
+  ON public.vet_offers FOR INSERT
+  TO authenticated
+  WITH CHECK (
+    (SELECT auth.uid()) = created_by
+    AND is_verified = FALSE
+    AND ended_reports_count = 0
+  );
+
+DROP POLICY IF EXISTS "Owners pause/edit or admins manage vet offers" ON public.vet_offers;
+CREATE POLICY "Owners pause/edit or admins manage vet offers"
+  ON public.vet_offers FOR UPDATE
+  TO authenticated
+  USING (
+    created_by = (SELECT auth.uid())
+    OR EXISTS (
+      SELECT 1 FROM public.profiles p
+      WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin'
+    )
+  )
+  WITH CHECK (
+    created_by = (SELECT auth.uid())
+    OR EXISTS (
+      SELECT 1 FROM public.profiles p
+      WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin'
+    )
+  );
+
+CREATE OR REPLACE FUNCTION public.protect_vet_offer_fields()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_is_admin BOOLEAN;
+BEGIN
+  SELECT EXISTS (
+    SELECT 1 FROM public.profiles p
+    WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin'
+  ) INTO v_is_admin;
+
+  IF NOT COALESCE(v_is_admin, FALSE) THEN
+    NEW.is_verified := OLD.is_verified;
+    NEW.ended_reports_count := OLD.ended_reports_count;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_protect_vet_offer_fields ON public.vet_offers;
+CREATE TRIGGER trg_protect_vet_offer_fields
+  BEFORE UPDATE ON public.vet_offers
+  FOR EACH ROW
+  EXECUTE FUNCTION public.protect_vet_offer_fields();
+
+CREATE TABLE IF NOT EXISTS public.vet_offer_reports (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  offer_id UUID NOT NULL REFERENCES public.vet_offers(id) ON DELETE CASCADE,
+  session_hash TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (offer_id, session_hash)
+);
+
+ALTER TABLE public.vet_offer_reports ENABLE ROW LEVEL SECURITY;
+
+CREATE OR REPLACE FUNCTION public.report_vet_offer_ended(
+  p_offer_id UUID,
+  p_session_hash TEXT
+)
+RETURNS INTEGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_count INTEGER;
+BEGIN
+  INSERT INTO public.vet_offer_reports (offer_id, session_hash)
+  VALUES (p_offer_id, p_session_hash)
+  ON CONFLICT (offer_id, session_hash) DO NOTHING;
+
+  SELECT COUNT(*)::INTEGER INTO v_count
+  FROM public.vet_offer_reports
+  WHERE offer_id = p_offer_id;
+
+  UPDATE public.vet_offers
+  SET ended_reports_count = v_count
+  WHERE id = p_offer_id;
+
+  RETURN v_count;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.report_vet_offer_ended TO anon, authenticated;
+
 -- 16. STORAGE BUCKET FOR EXIF-STRIPPED <150KB WEBP DOG PHOTOS
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
