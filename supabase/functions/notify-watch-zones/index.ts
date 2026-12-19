@@ -58,10 +58,12 @@ function escapeHtml(value: string): string {
 async function sendTelegramDispatch(
   alertRow: AlertRow,
   eventType: 'created' | 'status_updated',
-): Promise<boolean> {
+): Promise<{ sent: boolean; error?: string }> {
   const botToken = Deno.env.get('TELEGRAM_BOT_TOKEN')?.trim() ?? '';
   const chatId = Deno.env.get('TELEGRAM_CHAT_ID')?.trim() ?? '';
-  if (!botToken || !chatId) return false;
+  if (!botToken || !chatId) {
+    return { sent: false, error: 'Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID' };
+  }
 
   const threadIdRaw = Deno.env.get('TELEGRAM_THREAD_ID')?.trim();
   const threadId = threadIdRaw ? Number(threadIdRaw) : undefined;
@@ -127,7 +129,13 @@ async function sendTelegramDispatch(
       body: JSON.stringify(payload),
     },
   );
-  return res.ok;
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    const sanitized = errText.replace(botToken, '[REDACTED]').slice(0, 300);
+    console.error('Telegram API error:', res.status, sanitized);
+    return { sent: false, error: `HTTP ${res.status}: ${sanitized}` };
+  }
+  return { sent: true };
 }
 
 Deno.serve(async (req: Request): Promise<Response> => {
@@ -192,10 +200,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     const typedAlert = alertRow as AlertRow;
     let telegramSent = false;
+    let telegramError: string | undefined;
     try {
-      telegramSent = await sendTelegramDispatch(typedAlert, eventType);
-    } catch {
+      const tg = await sendTelegramDispatch(typedAlert, eventType);
+      telegramSent = tg.sent;
+      telegramError = tg.error;
+    } catch (err) {
       telegramSent = false;
+      telegramError = err instanceof Error ? err.message : 'Telegram dispatch error';
     }
 
     // Only dispatch Web Push wakeups on initial alert creation (avoid notification fatigue on resolution)
@@ -206,6 +218,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
           sent: 0,
           pruned: 0,
           telegramSent,
+          ...(telegramError ? { telegramError } : {}),
         }),
         {
           status: 200,
@@ -280,6 +293,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         sent: sentCount,
         pruned: expiredIds.length,
         telegramSent,
+        ...(telegramError ? { telegramError } : {}),
       }),
       {
         status: 200,
