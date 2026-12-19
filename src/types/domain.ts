@@ -58,6 +58,7 @@ export interface DogPassport {
   behavioralTier: BehavioralTier;
   status: DogStatus;
   notes: BilingualText;
+  isApproxLocation?: boolean;
   updatedAt: string;
 }
 

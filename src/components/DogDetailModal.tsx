@@ -138,19 +138,28 @@ export function DogDetailModal({
             </div>
           )}
 
-          <a
-            href={buildGoogleMapsPinUrl(dog.lat, dog.lng)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-between rounded-2xl border border-slate-200 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
-          >
-            <span className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-brand-teal" />
-              {dog.city}, {dog.district} ({dog.lat.toFixed(4)},{' '}
-              {dog.lng.toFixed(4)})
-            </span>
-            <ExternalLink className="h-4 w-4 text-slate-400" />
-          </a>
+          {dog.isApproxLocation || dog.status === 'on_street' ? (
+            <div className="flex items-center gap-2 rounded-2xl border border-teal-200/80 bg-pastel-mint/55 px-3.5 py-2.5 text-xs font-bold text-slate-700">
+              <MapPin className="h-4 w-4 shrink-0 text-brand-teal" />
+              <span>
+                {dog.city}, {dog.district} — {t.dogs.approxLocationNote}
+              </span>
+            </div>
+          ) : (
+            <a
+              href={buildGoogleMapsPinUrl(dog.lat, dog.lng)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between rounded-2xl border border-slate-200 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+            >
+              <span className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-brand-teal" />
+                {dog.city}, {dog.district} ({dog.lat.toFixed(4)},{' '}
+                {dog.lng.toFixed(4)})
+              </span>
+              <ExternalLink className="h-4 w-4 text-slate-400" />
+            </a>
+          )}
 
           {videoInfo?.ok && (
             <a

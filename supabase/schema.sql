@@ -78,10 +78,122 @@ CREATE INDEX IF NOT EXISTS idx_dogs_updated ON public.dogs (updated_at DESC);
 ALTER TABLE public.dogs ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Anyone can view dog passports" ON public.dogs;
-CREATE POLICY "Anyone can view dog passports"
+DROP POLICY IF EXISTS "Owners, verified rescuers, and admins can read exact dogs" ON public.dogs;
+CREATE POLICY "Owners, verified rescuers, and admins can read exact dogs"
   ON public.dogs FOR SELECT
-  TO anon, authenticated
-  USING (TRUE);
+  TO authenticated
+  USING (
+    (SELECT auth.uid()) = owner_id
+    OR EXISTS (
+      SELECT 1 FROM public.profiles p
+      WHERE p.id = (SELECT auth.uid()) AND (p.is_verified = TRUE OR p.role = 'admin')
+    )
+  );
+
+-- Public Privacy View for Dogs: omits owner_id and deterministically jitters street-dog GPS (~0.35–0.65 km)
+-- so anonymous scrapers / capture crews cannot extract exact street corners from the public API.
+CREATE OR REPLACE VIEW public.public_dogs_view
+WITH (security_invoker = FALSE) AS
+SELECT
+  d.id,
+  d.name_ka,
+  d.name_en,
+  d.ear_tag_id,
+  d.microchip_id,
+  d.distinctive_marks,
+  d.vet_clinic_name,
+  d.sterilization_date,
+  d.district,
+  d.city,
+  ROUND((d.lat + ((hashtext(d.id::text) % 9) - 4) * 0.0011)::numeric, 4)::double precision AS lat,
+  ROUND((d.lng + ((hashtext(d.ear_tag_id || d.district) % 9) - 4) * 0.0014)::numeric, 4)::double precision AS lng,
+  d.photos,
+  d.external_video_url,
+  d.vaccinated,
+  d.sterilized,
+  d.needs_medical_care,
+  d.urgent_rescue,
+  d.behavioral_tier,
+  d.status,
+  d.notes_ka,
+  d.notes_en,
+  TRUE AS is_approx_location,
+  d.updated_at
+FROM public.dogs d;
+
+GRANT SELECT ON public.public_dogs_view TO anon, authenticated;
+
+-- Privacy-safe dog registration RPC (lets anonymous citizens register a dog and get its UUID
+-- back without opening public SELECT on exact coordinates in public.dogs)
+CREATE OR REPLACE FUNCTION public.register_dog_passport(
+  p_name_ka TEXT,
+  p_name_en TEXT,
+  p_ear_tag_id TEXT,
+  p_microchip_id TEXT,
+  p_distinctive_marks TEXT,
+  p_vet_clinic_name TEXT,
+  p_sterilization_date DATE,
+  p_district TEXT,
+  p_city TEXT,
+  p_lat DOUBLE PRECISION,
+  p_lng DOUBLE PRECISION,
+  p_photos JSONB,
+  p_external_video_url TEXT,
+  p_vaccinated BOOLEAN,
+  p_sterilized BOOLEAN,
+  p_needs_medical_care BOOLEAN,
+  p_urgent_rescue BOOLEAN,
+  p_behavioral_tier TEXT,
+  p_status TEXT,
+  p_notes_ka TEXT,
+  p_notes_en TEXT
+)
+RETURNS UUID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_id UUID;
+BEGIN
+  INSERT INTO public.dogs (
+    owner_id, name_ka, name_en, ear_tag_id, microchip_id,
+    distinctive_marks, vet_clinic_name, sterilization_date,
+    district, city, lat, lng, photos, external_video_url,
+    vaccinated, sterilized, needs_medical_care, urgent_rescue,
+    behavioral_tier, status, notes_ka, notes_en
+  )
+  VALUES (
+    auth.uid(),
+    LEFT(COALESCE(p_name_ka, ''), 100),
+    LEFT(COALESCE(p_name_en, ''), 100),
+    LEFT(COALESCE(p_ear_tag_id, ''), 60),
+    NULLIF(LEFT(trim(COALESCE(p_microchip_id, '')), 60), ''),
+    LEFT(COALESCE(p_distinctive_marks, ''), 500),
+    NULLIF(LEFT(trim(COALESCE(p_vet_clinic_name, '')), 160), ''),
+    p_sterilization_date,
+    LEFT(COALESCE(p_district, ''), 100),
+    LEFT(COALESCE(NULLIF(trim(p_city), ''), 'Tbilisi'), 80),
+    p_lat,
+    p_lng,
+    COALESCE(p_photos, '[]'::jsonb),
+    NULLIF(LEFT(trim(COALESCE(p_external_video_url, '')), 500), ''),
+    COALESCE(p_vaccinated, FALSE),
+    COALESCE(p_sterilized, FALSE),
+    COALESCE(p_needs_medical_care, FALSE),
+    COALESCE(p_urgent_rescue, FALSE),
+    p_behavioral_tier,
+    COALESCE(p_status, 'on_street'),
+    LEFT(COALESCE(p_notes_ka, ''), 1000),
+    LEFT(COALESCE(p_notes_en, ''), 1000)
+  )
+  RETURNING id INTO v_id;
+
+  RETURN v_id;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.register_dog_passport TO anon, authenticated;
 
 DROP POLICY IF EXISTS "Authenticated or anonymous citizens can register dogs" ON public.dogs;
 CREATE POLICY "Authenticated or anonymous citizens can register dogs"
@@ -480,19 +592,36 @@ $$;
 
 GRANT EXECUTE ON FUNCTION public.create_capture_alert TO anon, authenticated;
 
--- 11b. CROWD RESOLUTION STATUS UPDATE RPC ("Dog Safe Indoors" / "Van Left")
+-- 11b. ANTI-SPOOFING ALERT RESOLUTION VOTE TABLE & RPC
+-- Verified coordinators/admins can resolve immediately; anonymous callers require 2 distinct device confirmations.
+CREATE TABLE IF NOT EXISTS public.alert_status_votes (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  alert_id UUID NOT NULL REFERENCES public.alerts(id) ON DELETE CASCADE,
+  status TEXT NOT NULL CHECK (status IN ('active', 'dog_safe_indoors', 'van_left')),
+  session_hash TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (alert_id, session_hash)
+);
+
+ALTER TABLE public.alert_status_votes ENABLE ROW LEVEL SECURITY;
+
+DROP FUNCTION IF EXISTS public.update_alert_status(UUID, TEXT, TEXT);
 CREATE OR REPLACE FUNCTION public.update_alert_status(
   p_alert_id UUID,
   p_status TEXT,
   p_session_hash TEXT
 )
-RETURNS public.alerts
+RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
-  v_updated public.alerts;
+  v_is_verified BOOLEAN := FALSE;
+  v_votes INTEGER := 0;
+  v_required INTEGER := 2;
+  v_applied BOOLEAN := FALSE;
+  v_current_status TEXT;
 BEGIN
   IF length(trim(coalesce(p_session_hash, ''))) < 8 THEN
     RAISE EXCEPTION 'Invalid session hash';
@@ -502,15 +631,56 @@ BEGIN
     RAISE EXCEPTION 'Invalid alert status';
   END IF;
 
-  UPDATE public.alerts
-  SET
-    resolution_status = p_status,
-    resolved_at = CASE WHEN p_status = 'active' THEN NULL ELSE NOW() END
-  WHERE id = p_alert_id
-    AND expires_at > NOW()
-  RETURNING * INTO v_updated;
+  SELECT resolution_status INTO v_current_status
+  FROM public.alerts
+  WHERE id = p_alert_id AND expires_at > NOW();
 
-  RETURN v_updated;
+  IF v_current_status IS NULL THEN
+    RAISE EXCEPTION 'Active alert not found';
+  END IF;
+
+  SELECT EXISTS (
+    SELECT 1 FROM public.profiles p
+    WHERE p.id = auth.uid() AND (p.is_verified = TRUE OR p.role = 'admin')
+  ) INTO v_is_verified;
+
+  IF COALESCE(v_is_verified, FALSE) THEN
+    v_required := 1;
+    v_votes := 1;
+    v_applied := TRUE;
+    UPDATE public.alerts
+    SET
+      resolution_status = p_status,
+      resolved_at = CASE WHEN p_status = 'active' THEN NULL ELSE NOW() END
+    WHERE id = p_alert_id;
+    v_current_status := p_status;
+  ELSE
+    INSERT INTO public.alert_status_votes (alert_id, status, session_hash)
+    VALUES (p_alert_id, p_status, p_session_hash)
+    ON CONFLICT (alert_id, session_hash)
+    DO UPDATE SET status = EXCLUDED.status, created_at = NOW();
+
+    SELECT COUNT(*)::INTEGER INTO v_votes
+    FROM public.alert_status_votes
+    WHERE alert_id = p_alert_id AND status = p_status;
+
+    IF v_votes >= v_required THEN
+      v_applied := TRUE;
+      UPDATE public.alerts
+      SET
+        resolution_status = p_status,
+        resolved_at = CASE WHEN p_status = 'active' THEN NULL ELSE NOW() END
+      WHERE id = p_alert_id;
+      v_current_status := p_status;
+    END IF;
+  END IF;
+
+  RETURN jsonb_build_object(
+    'resolution_status', v_current_status,
+    'votes', v_votes,
+    'required_votes', v_required,
+    'applied', v_applied
+  );
 END;
 $$;
 

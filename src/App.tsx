@@ -225,15 +225,19 @@ function SafePawsShell(): React.ReactElement {
   const handleUpdateAlertStatus = async (
     alertId: string,
     status: AlertResolutionStatus,
-  ) => {
+  ): Promise<{ applied: boolean }> => {
     const res = await updateAlertResolutionStatus(alertId, status);
-    if (res.ok) {
+    if (res.ok && res.value.applied) {
       setAlerts((prev) =>
         prev.map((a) =>
-          a.id === alertId ? { ...a, resolutionStatus: status } : a,
+          a.id === alertId
+            ? { ...a, resolutionStatus: res.value.status }
+            : a,
         ),
       );
+      return { applied: true };
     }
+    return { applied: false };
   };
 
   const handleImOnMyWay = async (alert: CaptureAlert) => {

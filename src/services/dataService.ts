@@ -217,8 +217,9 @@ export async function listDogs(): Promise<DogPassport[]> {
     return readJson<DogPassport[]>(STORAGE_KEYS.dogs, INITIAL_MOCK_DOGS);
   }
 
+  // Always read from the privacy-preserving view (jittered ~450m coords, no owner_id)
   const { data, error } = await supabase
-    .from('dogs')
+    .from('public_dogs_view')
     .select('*')
     .order('updated_at', { ascending: false });
 
@@ -261,6 +262,7 @@ export async function listDogs(): Promise<DogPassport[]> {
       ka: String(row.notes_ka ?? ''),
       en: String(row.notes_en ?? ''),
     },
+    isApproxLocation: Boolean(row.is_approx_location),
     updatedAt: String(row.updated_at),
   }));
 }
@@ -330,11 +332,48 @@ export async function upsertDog(
     updated_at: passport.updatedAt,
   };
 
-  const query = input.id
-    ? supabase.from('dogs').update(payload).eq('id', input.id).select().single()
-    : supabase.from('dogs').insert(payload).select().single();
+  if (!input.id) {
+    const { data: createdId, error } = await supabase.rpc(
+      'register_dog_passport',
+      {
+        p_name_ka: passport.name.ka,
+        p_name_en: passport.name.en,
+        p_ear_tag_id: passport.earTagId,
+        p_microchip_id: passport.microchipId ?? null,
+        p_distinctive_marks: passport.distinctiveMarks ?? '',
+        p_vet_clinic_name: passport.vetClinicName ?? null,
+        p_sterilization_date: passport.sterilizationDate ?? null,
+        p_district: passport.district,
+        p_city: passport.city,
+        p_lat: passport.lat,
+        p_lng: passport.lng,
+        p_photos: passport.photos,
+        p_external_video_url: passport.externalVideoUrl ?? null,
+        p_vaccinated: passport.vaccinated,
+        p_sterilized: passport.sterilized,
+        p_needs_medical_care: passport.needsMedicalCare,
+        p_urgent_rescue: passport.urgentRescue,
+        p_behavioral_tier: passport.behavioralTier,
+        p_status: passport.status,
+        p_notes_ka: passport.notes.ka,
+        p_notes_en: passport.notes.en,
+      },
+    );
+    if (error || !createdId) {
+      return { ok: false, error: error?.message ?? 'Failed to save dog passport' };
+    }
+    return {
+      ok: true,
+      value: { ...passport, id: String(createdId), isApproxLocation: true },
+    };
+  }
 
-  const { data, error } = await query;
+  const { data, error } = await supabase
+    .from('dogs')
+    .update(payload)
+    .eq('id', input.id)
+    .select('id')
+    .single();
   if (error || !data) {
     return { ok: false, error: error?.message ?? 'Failed to save dog passport' };
   }
@@ -493,10 +532,17 @@ export async function createCaptureAlert(
   };
 }
 
+export interface AlertStatusUpdateResult {
+  status: AlertResolutionStatus;
+  votes: number;
+  requiredVotes: number;
+  applied: boolean;
+}
+
 export async function updateAlertResolutionStatus(
   alertId: string,
   status: AlertResolutionStatus,
-): Promise<Result<AlertResolutionStatus>> {
+): Promise<Result<AlertStatusUpdateResult>> {
   const sessionHash = await getHashedSessionId();
 
   if (isMockMode() || !supabase) {
@@ -505,10 +551,13 @@ export async function updateAlertResolutionStatus(
       a.id === alertId ? { ...a, resolutionStatus: status } : a,
     );
     writeJson(STORAGE_KEYS.alerts, updated);
-    return { ok: true, value: status };
+    return {
+      ok: true,
+      value: { status, votes: 1, requiredVotes: 1, applied: true },
+    };
   }
 
-  const { error } = await supabase.rpc('update_alert_status', {
+  const { data, error } = await supabase.rpc('update_alert_status', {
     p_alert_id: alertId,
     p_status: status,
     p_session_hash: sessionHash,
@@ -518,16 +567,35 @@ export async function updateAlertResolutionStatus(
     return { ok: false, error: error.message };
   }
 
-  supabase.functions
-    .invoke('notify-watch-zones', {
-      body: {
-        alertId,
-        eventType: 'status_updated',
-      },
-    })
-    .catch(() => undefined);
+  const resultRow = (data ?? {}) as {
+    resolution_status?: AlertResolutionStatus;
+    votes?: number;
+    required_votes?: number;
+    applied?: boolean;
+  };
+  const applied = Boolean(resultRow.applied);
+  const resolvedStatus = resultRow.resolution_status ?? 'active';
 
-  return { ok: true, value: status };
+  if (applied) {
+    supabase.functions
+      .invoke('notify-watch-zones', {
+        body: {
+          alertId,
+          eventType: 'status_updated',
+        },
+      })
+      .catch(() => undefined);
+  }
+
+  return {
+    ok: true,
+    value: {
+      status: resolvedStatus,
+      votes: Number(resultRow.votes ?? 1),
+      requiredVotes: Number(resultRow.required_votes ?? 2),
+      applied,
+    },
+  };
 }
 
 export async function respondToAlert(

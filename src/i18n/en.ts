@@ -108,6 +108,8 @@ export const en = {
       markVanLeftBtn: 'Van Left Area',
       reopenActiveBtn: 'Re-open Alert',
       statusUpdatedToast: 'Alert status updated for all groups!',
+      statusPendingVoteToast:
+        'Confirmation saved (1/2) — 1 more witness or verified coordinator needed to close this alert.',
     },
     dogPopup: {
       earTag: 'Ear-Tag',
@@ -292,6 +294,8 @@ export const en = {
     },
     sharePassportBtn: 'Share FB / TG',
     passportCopiedToast: 'Dog passport link copied!',
+    approxLocationNote:
+      '~450 m approximate zone (exact street corner hidden for dog safety)',
   },
   foster: {
     title: 'Yard & Foster Matchmaker',

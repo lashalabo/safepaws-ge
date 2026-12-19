@@ -69,7 +69,7 @@ interface MapScreenProps {
   onUpdateAlertStatus: (
     alertId: string,
     status: AlertResolutionStatus,
-  ) => Promise<void>;
+  ) => Promise<{ applied: boolean }>;
   onOpenDogPassport: (dogId: string) => void;
   onOpenFosterTab: () => void;
   onOpenWatchZones: () => void;
@@ -315,9 +315,13 @@ export function MapScreen({
     alertId: string,
     status: AlertResolutionStatus,
   ) => {
-    await onUpdateAlertStatus(alertId, status);
-    setShareToast(t.map.alertPopup.statusUpdatedToast);
-    setTimeout(() => setShareToast(null), 3000);
+    const res = await onUpdateAlertStatus(alertId, status);
+    setShareToast(
+      res.applied
+        ? t.map.alertPopup.statusUpdatedToast
+        : t.map.alertPopup.statusPendingVoteToast,
+    );
+    setTimeout(() => setShareToast(null), 4000);
   };
 
   const showAlerts = activeLayer === 'all' || activeLayer === 'alerts';
@@ -661,7 +665,7 @@ export function MapScreen({
             </Circle>
           ))}
 
-        {/* Green & Amber Pins: Community Dogs */}
+        {/* Community Dogs: soft ~450m privacy circle for street dogs so capture crews cannot scrape exact corners */}
         {showDogs &&
           dogs.map((dog) => {
             const distKm = haversineKm(
@@ -670,50 +674,78 @@ export function MapScreen({
               dog.lat,
               dog.lng,
             );
+            const popupBody = (
+              <Popup>
+                <div className="w-56 space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-extrabold text-slate-900">
+                      {dog.name[lang]}
+                    </span>
+                    <span className="rounded-lg bg-pastel-lavender px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-700">
+                      {t.map.dogPopup.earTag}: {dog.earTagId}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1">
+                    <span
+                      className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        dog.urgentRescue
+                          ? 'bg-pastel-peach text-amber-900'
+                          : 'bg-pastel-mint text-brand-teal-dark'
+                      }`}
+                    >
+                      {dog.urgentRescue
+                        ? t.map.dogPopup.urgentBadge
+                        : t.map.dogPopup.documentedBadge}
+                    </span>
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                      ~{distKm.toFixed(1)} {t.map.distanceAway}
+                    </span>
+                  </div>
+                  {(dog.isApproxLocation || dog.status === 'on_street') && (
+                    <p className="rounded-lg bg-pastel-mint/60 px-2 py-1 text-[10px] font-semibold text-brand-teal-dark">
+                      {t.dogs.approxLocationNote}
+                    </p>
+                  )}
+                  <p className="line-clamp-2 text-slate-600">
+                    {dog.notes[lang]}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onOpenDogPassport(dog.id)}
+                    className="w-full rounded-xl bg-brand-teal px-2.5 py-1.5 font-bold text-white"
+                  >
+                    {t.map.dogPopup.openPassport}
+                  </button>
+                </div>
+              </Popup>
+            );
+
+            if (dog.isApproxLocation || dog.status === 'on_street') {
+              return (
+                <Circle
+                  key={dog.id}
+                  center={[dog.lat, dog.lng]}
+                  radius={450}
+                  pathOptions={{
+                    color: dog.urgentRescue ? '#F2994A' : '#2D8A7E',
+                    weight: 2,
+                    dashArray: '4 4',
+                    fillColor: dog.urgentRescue ? '#FDE68A' : '#99F6E4',
+                    fillOpacity: 0.25,
+                  }}
+                >
+                  {popupBody}
+                </Circle>
+              );
+            }
+
             return (
               <Marker
                 key={dog.id}
                 position={[dog.lat, dog.lng]}
                 icon={dog.urgentRescue ? amberUrgentIcon : greenDogIcon}
               >
-                <Popup>
-                  <div className="w-56 space-y-1.5 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-extrabold text-slate-900">
-                        {dog.name[lang]}
-                      </span>
-                      <span className="rounded-lg bg-pastel-lavender px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-700">
-                        {t.map.dogPopup.earTag}: {dog.earTagId}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1">
-                      <span
-                        className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                          dog.urgentRescue
-                            ? 'bg-pastel-peach text-amber-900'
-                            : 'bg-pastel-mint text-brand-teal-dark'
-                        }`}
-                      >
-                        {dog.urgentRescue
-                          ? t.map.dogPopup.urgentBadge
-                          : t.map.dogPopup.documentedBadge}
-                      </span>
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                        ~{distKm.toFixed(1)} {t.map.distanceAway}
-                      </span>
-                    </div>
-                    <p className="line-clamp-2 text-slate-600">
-                      {dog.notes[lang]}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => onOpenDogPassport(dog.id)}
-                      className="w-full rounded-xl bg-brand-teal px-2.5 py-1.5 font-bold text-white"
-                    >
-                      {t.map.dogPopup.openPassport}
-                    </button>
-                  </div>
-                </Popup>
+                {popupBody}
               </Marker>
             );
           })}

@@ -60,7 +60,11 @@ export function formatAlertShareMessage(
  */
 export function formatDogShareMessage(dog: DogPassport): string {
   const passportUrl = `${getPublicAppOrigin()}/#dog=${encodeURIComponent(dog.id)}`;
-  const mapUrl = buildGoogleMapsPinUrl(dog.lat, dog.lng);
+  const hideExactPin =
+    dog.isApproxLocation || dog.status === 'on_street';
+  const locationLine = hideExactPin
+    ? `📍 ${dog.city}, ${dog.district} (~450 m approximate zone / ზუსტი წერტილი დაფარულია)`
+    : `📍 ${dog.city}, ${dog.district} · ${buildGoogleMapsPinUrl(dog.lat, dog.lng)}`;
   const marksLine = dog.distinctiveMarks?.trim()
     ? `\n🔎 ნიშნები / Markings: ${dog.distinctiveMarks.trim()}`
     : '';
@@ -74,7 +78,7 @@ export function formatDogShareMessage(dog: DogPassport): string {
   return [
     `🐾 ყურშა (Kursha) — ${dog.name.ka} / ${dog.name.en}`,
     `🏷️ ბირკა / Ear-tag: ${dog.earTagId}`,
-    `📍 ${dog.city}, ${dog.district} · ${mapUrl}`,
+    locationLine,
     flags ? `${flags}${marksLine}` : marksLine.trim(),
     `🔗 პასპორტი / Dossier: ${passportUrl}`,
   ]

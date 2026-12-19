@@ -57,5 +57,7 @@ describe('formatAlertShareMessage', () => {
     expect(dogMsg).toContain('/#dog=dog-1');
     expect(dogMsg).toContain('White chest patch');
     expect(dogMsg).toContain('TB-4821');
+    // Street dog exact coordinates must never leak in public share text
+    expect(dogMsg).not.toContain('maps.google.com');
   });
 });

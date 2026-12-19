@@ -111,6 +111,8 @@ export const ka: TranslationDict = {
       markVanLeftBtn: 'მანქანა წავიდა',
       reopenActiveBtn: 'ხელახლა გააქტიურება',
       statusUpdatedToast: 'სტატუსი განახლდა ყველა ჯგუფისთვის!',
+      statusPendingVoteToast:
+        'დადასტურება შენახულია (1/2) — სიგნალის დახურვას კიდევ 1 მოწმე ან ვერიფიცირებული კოორდინატორი სჭირდება.',
     },
     dogPopup: {
       earTag: 'ბირკა',
@@ -295,6 +297,8 @@ export const ka: TranslationDict = {
     },
     sharePassportBtn: 'გაზიარება FB / TG',
     passportCopiedToast: 'პასპორტის ბმული დაკოპირდა!',
+    approxLocationNote:
+      '~450 მ მიახლოებითი ზონა (ზუსტი წერტილი დაფარულია ძაღლის უსაფრთხოებისთვის)',
   },
   foster: {
     title: 'დროებითი ეზოები და დაფინანსება',
