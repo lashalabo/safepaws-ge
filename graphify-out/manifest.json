@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "src/utils/share.ts": {
-    "mtime": 1797676442.371288,
-    "seen": 1797676552.2190967,
-    "ast_hash": "eef9bdc5a6c1a96a8f37aa1cfdbab530",
+    "mtime": 1797676879.548035,
+    "seen": 1797677047.8698509,
+    "ast_hash": "c48ff16d476fd0f611ea2d891f9f4e22",
     "semantic_hash": ""
   },
   "src/utils/videoLinks.ts": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/notify-watch-zones/index.ts": {
-    "mtime": 1797676442.8705225,
-    "seen": 1797676552.2199912,
-    "ast_hash": "3431af9c5808ab271744502efe3f994d",
+    "mtime": 1797676880.051299,
+    "seen": 1797677047.870801,
+    "ast_hash": "283796e26a36e12c369e7e4d321707cc",
     "semantic_hash": ""
   },
   "tailwind.config.js": {
@@ -294,57 +294,51 @@
     "semantic_hash": ""
   },
   "vite.config.ts": {
-    "mtime": 1797676440.1965759,
-    "seen": 1797676552.2214231,
-    "ast_hash": "46518db124a3cc087989a2c308a5b750",
+    "mtime": 1797676959.7020037,
+    "seen": 1797677047.872614,
+    "ast_hash": "33646b7216590b97bc6d5600bb3bc7e5",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797676440.8089416,
-    "seen": 1797676552.2214315,
-    "ast_hash": "0574e1ccc39e5f7e1b0d22f0a5b88d80",
+    "mtime": 1797676880.3154771,
+    "seen": 1797677047.8728876,
+    "ast_hash": "6d09dc636a52b615b4b6b1492e137484",
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1797676439.928539,
-    "seen": 1797676552.2214348,
-    "ast_hash": "6e4a911ca5d6e3c99ea54a060c09100d",
+    "mtime": 1797676959.4120185,
+    "seen": 1797677047.8728898,
+    "ast_hash": "0affd146c58621820e13b63c0e8b6562",
     "semantic_hash": ""
   },
   "public/icons/apple-touch-icon.png": {
-    "mtime": 1797509796.7828488,
-    "seen": 1797512571.179597,
-    "ast_hash": "1677f445de20ddd81be0ad53b2459fb5",
+    "mtime": 1797676946.4844973,
+    "seen": 1797677047.8728924,
+    "ast_hash": "f36f13b9bfc729bf67a8c2062a5a2710",
     "semantic_hash": ""
   },
   "public/icons/favicon-32.png": {
-    "mtime": 1797497272.761959,
-    "seen": 1797512571.1795986,
-    "ast_hash": "0b0820974e0392fdc0f9166282b574bd",
+    "mtime": 1797676946.495613,
+    "seen": 1797677047.8728948,
+    "ast_hash": "d781a17129e0803d330883caacc9fb7c",
     "semantic_hash": ""
   },
   "public/icons/icon-192.png": {
-    "mtime": 1797509796.770587,
-    "seen": 1797512571.1795998,
-    "ast_hash": "16e9468e0f962eff8111eecd184d7a44",
+    "mtime": 1797676946.4348164,
+    "seen": 1797677047.8728962,
+    "ast_hash": "f75ba07866020ec2ec74b244a886a665",
     "semantic_hash": ""
   },
   "public/icons/icon-512.png": {
-    "mtime": 1797509796.7644215,
-    "seen": 1797512571.1796014,
-    "ast_hash": "dffd71e0b09a7d048a59284a82e7e3f4",
-    "semantic_hash": ""
-  },
-  "public/icons/icon.svg": {
-    "mtime": 1797492033.4125721,
-    "seen": 1797512571.179603,
-    "ast_hash": "abfa762c8a8e363d7c8c3988f95bd0c5",
+    "mtime": 1797676946.2779686,
+    "seen": 1797677047.872898,
+    "ast_hash": "487f0819e192a4d87e45007de5c9bb73",
     "semantic_hash": ""
   },
   "public/icons/logo.png": {
-    "mtime": 1797509796.778072,
-    "seen": 1797512571.179605,
-    "ast_hash": "d3fb4227e026b7dcea1a8b5fb25ea9a9",
+    "mtime": 1797676946.378084,
+    "seen": 1797677047.8728998,
+    "ast_hash": "df9c52f6ca32a44285eff3bf0bcc3861",
     "semantic_hash": ""
   },
   "CONTRIBUTING.md": {

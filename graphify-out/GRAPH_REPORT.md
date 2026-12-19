@@ -1,7 +1,7 @@
 # Graph Report - paw patrol  (2026-12-19)
 
 ## Corpus Check
-- 56 files · ~39,700 words
+- 56 files · ~39,605 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .example 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8100bfa9`
+- Built from commit: `1f5ca33d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -44,20 +44,20 @@
 6. `lucide-react` - 19 edges
 7. `compilerOptions` - 17 edges
 8. `writeJson()` - 15 edges
-9. `MapScreen()` - 14 edges
-10. `readJson()` - 14 edges
+9. `readJson()` - 14 edges
+10. `MapScreen()` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `handleSend()` --calls--> `sendChatMessage()`  [EXTRACTED]
-  src/components/FosterChatModal.tsx → src/services/dataService.ts
 - `QuickAlertModalProps` --references--> `DogPassport`  [EXTRACTED]
   src/components/QuickAlertModal.tsx → src/types/domain.ts
-- `SafePawsShell()` --calls--> `BottomNav()`  [EXTRACTED]
-  src/App.tsx → src/components/BottomNav.tsx
-- `SafePawsShell()` --calls--> `InstallBanner()`  [EXTRACTED]
-  src/App.tsx → src/components/InstallBanner.tsx
-- `SafePawsShell()` --calls--> `PrintableDossier()`  [EXTRACTED]
-  src/App.tsx → src/components/PrintableDossier.tsx
+- `handleSend()` --calls--> `sendChatMessage()`  [EXTRACTED]
+  src/components/FosterChatModal.tsx → src/services/dataService.ts
+- `handleCopyIban()` --calls--> `copyText()`  [EXTRACTED]
+  src/screens/FosterScreen.tsx → src/utils/share.ts
+- `DogDetailModalProps` --references--> `DogPassport`  [EXTRACTED]
+  src/components/DogDetailModal.tsx → src/types/domain.ts
+- `PrintableDossierProps` --references--> `DogPassport`  [EXTRACTED]
+  src/components/PrintableDossier.tsx → src/types/domain.ts
 
 ## Import Cycles
 - None detected.

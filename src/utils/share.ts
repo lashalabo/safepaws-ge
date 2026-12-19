@@ -1,7 +1,7 @@
 import type { CaptureAlert, DogPassport } from '../types/domain';
 import { buildGoogleMapsPinUrl } from './geo';
 
-const DEFAULT_PUBLIC_APP_URL = 'https://safepaws-ge.pages.dev';
+const DEFAULT_PUBLIC_APP_URL = 'https://kursha.pages.dev';
 
 function getPublicAppOrigin(): string {
   if (typeof window !== 'undefined' && window.location?.origin) {

@@ -14,7 +14,7 @@
 //   TELEGRAM_BOT_TOKEN (from @BotFather)
 //   TELEGRAM_CHAT_ID (e.g. @SafePawsGE_Alerts or numeric channel/group ID -100...)
 //   TELEGRAM_THREAD_ID (optional supergroup topic message_thread_id)
-//   APP_PUBLIC_URL (defaults to https://safepaws-ge.pages.dev)
+//   APP_PUBLIC_URL (defaults to https://kursha.pages.dev)
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.47.10';
 import webpush from 'npm:web-push@3.6.7';
@@ -66,7 +66,7 @@ async function sendTelegramDispatch(
   const threadIdRaw = Deno.env.get('TELEGRAM_THREAD_ID')?.trim();
   const threadId = threadIdRaw ? Number(threadIdRaw) : undefined;
   const appBase = (
-    Deno.env.get('APP_PUBLIC_URL')?.trim() || 'https://safepaws-ge.pages.dev'
+    Deno.env.get('APP_PUBLIC_URL')?.trim() || 'https://kursha.pages.dev'
   ).replace(/\/+$/, '');
 
   const lat = Number(alertRow.lat).toFixed(5);

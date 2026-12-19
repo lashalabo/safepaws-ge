@@ -2,7 +2,7 @@
 
 Open-source (MIT), mobile-first, zero-cost Progressive Web App (PWA) for community dog documentation, legal witness mobilization, temporary foster matchmaking, and offline emergency guidance across Georgia.
 
-- **Live PWA:** https://safepaws-ge.pages.dev/
+- **Live PWA:** https://kursha.pages.dev/
 - **License:** [MIT](LICENSE) · **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
 
 Designed to run at **$0/month** on free tiers:
