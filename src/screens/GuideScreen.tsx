@@ -73,7 +73,7 @@ export function GuideScreen({
         <ExternalLink className="h-4 w-4 shrink-0" />
       </button>
 
-      {/* How to Use SafePaws GE (Step-by-Step Citizen Field Guide) */}
+      {/* How to Use Kursha (Step-by-Step Citizen Field Guide) */}
       <section className="space-y-2.5 rounded-3xl border border-teal-200/80 bg-white p-4 shadow-sm">
         <div>
           <h3 className="text-sm font-extrabold text-brand-teal-dark">
@@ -258,7 +258,7 @@ export function GuideScreen({
         </div>
       </section>
 
-      {/* Keep SafePaws GE Free Transparency Card */}
+      {/* Keep Kursha Free Transparency Card */}
       <section className="space-y-3 rounded-3xl border border-teal-200/80 bg-gradient-to-br from-white via-pastel-mint/45 to-pastel-lavender/45 p-4 shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">

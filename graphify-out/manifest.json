@@ -1,8 +1,8 @@
 {
   "package.json": {
-    "mtime": 1797492020.5820072,
-    "seen": 1797512571.1795008,
-    "ast_hash": "609a2468f906ef3ba463d8a66042aef6",
+    "mtime": 1797676440.5311005,
+    "seen": 1797676552.2031324,
+    "ast_hash": "3fde86fbf8554bd9aa7e501260e12411",
     "semantic_hash": ""
   },
   "postcss.config.js": {
@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "src/components/ErrorBoundary.tsx": {
-    "mtime": 1797497240.3758762,
-    "seen": 1797512571.1795213,
-    "ast_hash": "f6b1102b6377bd71a6d28291e5a480b0",
+    "mtime": 1797676452.3232434,
+    "seen": 1797676552.2057729,
+    "ast_hash": "16754058dc5440a0e4f16a72556974dc",
     "semantic_hash": ""
   },
   "src/components/FosterChatModal.tsx": {
@@ -54,15 +54,15 @@
     "semantic_hash": ""
   },
   "src/components/Header.tsx": {
-    "mtime": 1797513235.3392882,
-    "seen": 1797513339.2809122,
-    "ast_hash": "5ab60cf3511cc8726cd72af1e1435fc7",
+    "mtime": 1797676452.5954075,
+    "seen": 1797676552.206191,
+    "ast_hash": "2aca394c561cda5242b76b99f117817d",
     "semantic_hash": ""
   },
   "src/components/InstallBanner.tsx": {
-    "mtime": 1797513235.478674,
-    "seen": 1797513339.280913,
-    "ast_hash": "deaf0e87cedc47da6883d2c3e3af9059",
+    "mtime": 1797676452.8382478,
+    "seen": 1797676552.2061946,
+    "ast_hash": "0faa750f3eeae34382b00e56559846db",
     "semantic_hash": ""
   },
   "src/components/MapStyleSwitcher.tsx": {
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "src/components/PrintableDossier.tsx": {
-    "mtime": 1797515392.6332607,
-    "seen": 1797515503.321258,
-    "ast_hash": "747df83645a372db044d3849a2cc321c",
+    "mtime": 1797676453.078942,
+    "seen": 1797676552.2065752,
+    "ast_hash": "b2a3706c2459e9bd45d0b37f2fd1263b",
     "semantic_hash": ""
   },
   "src/components/QuickAlertModal.tsx": {
@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "src/components/RapidWitnessModal.tsx": {
-    "mtime": 1797513235.938053,
-    "seen": 1797513339.2817566,
-    "ast_hash": "7e38178ab3a7e0f6f1d596dae09284fa",
+    "mtime": 1797676453.326589,
+    "seen": 1797676552.206963,
+    "ast_hash": "837edf2b63915894b81be6f1257512cc",
     "semantic_hash": ""
   },
   "src/components/WatchZoneModal.tsx": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "src/i18n/en.ts": {
-    "mtime": 1797529740.5533576,
-    "seen": 1797529913.5518131,
-    "ast_hash": "613e39a592f65e626b7e096ac13872d6",
+    "mtime": 1797676468.3580027,
+    "seen": 1797676552.2085793,
+    "ast_hash": "7b038a90745ce06d6ca4d2d5b8abf34c",
     "semantic_hash": ""
   },
   "src/i18n/index.tsx": {
@@ -120,9 +120,9 @@
     "semantic_hash": ""
   },
   "src/i18n/ka.ts": {
-    "mtime": 1797529740.935624,
-    "seen": 1797529913.5521433,
-    "ast_hash": "2eeb3ddf35c820a5cb48af57fb76393c",
+    "mtime": 1797676455.289973,
+    "seen": 1797676552.209006,
+    "ast_hash": "882a045a61e8d6ee644e25e016ad7228",
     "semantic_hash": ""
   },
   "src/index.css": {
@@ -150,9 +150,9 @@
     "semantic_hash": ""
   },
   "src/screens/GuideScreen.tsx": {
-    "mtime": 1797525106.9288645,
-    "seen": 1797525251.6198044,
-    "ast_hash": "12896fe381c763a7797a70cb882cc77f",
+    "mtime": 1797676478.1563864,
+    "seen": 1797676552.210397,
+    "ast_hash": "0a7a82906e110fa992f0db51f555e2eb",
     "semantic_hash": ""
   },
   "src/screens/MapScreen.tsx": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "src/sw.ts": {
-    "mtime": 1797513270.36387,
-    "seen": 1797513339.2839298,
-    "ast_hash": "99e8a7268f8a6c3b907b41204594b7ab",
+    "mtime": 1797676441.2855337,
+    "seen": 1797676552.2124288,
+    "ast_hash": "e02a0d9ee3dbb3350ba330a288b24e3f",
     "semantic_hash": ""
   },
   "src/types/domain.ts": {
@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "src/utils/share.ts": {
-    "mtime": 1797529699.1053898,
-    "seen": 1797529913.557648,
-    "ast_hash": "198d0755bdafc3fbf7c52cbaa370118d",
+    "mtime": 1797676442.371288,
+    "seen": 1797676552.2190967,
+    "ast_hash": "eef9bdc5a6c1a96a8f37aa1cfdbab530",
     "semantic_hash": ""
   },
   "src/utils/videoLinks.ts": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/notify-watch-zones/index.ts": {
-    "mtime": 1797529699.2441332,
-    "seen": 1797529913.5580912,
-    "ast_hash": "51f072e9dc8014fb77ee8ba7f4191fda",
+    "mtime": 1797676442.8705225,
+    "seen": 1797676552.2199912,
+    "ast_hash": "3431af9c5808ab271744502efe3f994d",
     "semantic_hash": ""
   },
   "tailwind.config.js": {
@@ -294,21 +294,21 @@
     "semantic_hash": ""
   },
   "vite.config.ts": {
-    "mtime": 1797509827.0650837,
-    "seen": 1797512571.1795921,
-    "ast_hash": "f4e9977fab3aa6201f8b103fffdbc33c",
+    "mtime": 1797676440.1965759,
+    "seen": 1797676552.2214231,
+    "ast_hash": "46518db124a3cc087989a2c308a5b750",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797514541.45419,
-    "seen": 1797515503.330355,
-    "ast_hash": "51f51aa98c947478e79b35b2eaa6cc74",
+    "mtime": 1797676440.8089416,
+    "seen": 1797676552.2214315,
+    "ast_hash": "0574e1ccc39e5f7e1b0d22f0a5b88d80",
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1797497284.7791917,
-    "seen": 1797512571.1795952,
-    "ast_hash": "71753793e18d65f472473432d7810096",
+    "mtime": 1797676439.928539,
+    "seen": 1797676552.2214348,
+    "ast_hash": "6e4a911ca5d6e3c99ea54a060c09100d",
     "semantic_hash": ""
   },
   "public/icons/apple-touch-icon.png": {
@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "CONTRIBUTING.md": {
-    "mtime": 1797514541.2759037,
-    "seen": 1797515503.3303525,
-    "ast_hash": "601016eb7348c0a92979fb9fec12ecab",
+    "mtime": 1797676441.0453563,
+    "seen": 1797676552.2214282,
+    "ast_hash": "6ac5c65c7e88f1410e79c95aa3e771db",
     "semantic_hash": ""
   },
   "src/components/VetOfferModal.tsx": {

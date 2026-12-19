@@ -71,7 +71,7 @@ export function InstallBanner(): React.ReactElement | null {
         <div className="flex min-w-0 items-center gap-2.5">
           <img
             src="/icons/logo.png"
-            alt="SafePaws GE"
+            alt="ყურშა"
             className="h-8 w-8 shrink-0 rounded-xl object-cover shadow-sm"
           />
           <div className="min-w-0">

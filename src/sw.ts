@@ -50,7 +50,7 @@ interface PushAlertPayload {
 }
 
 self.addEventListener('push', (event: PushEvent) => {
-  const defaultTitle = 'SafePaws GE — Active Capture Alert';
+  const defaultTitle = 'ყურშა (Kursha) — აქტიური სიგნალი / Capture Alert';
   const defaultBody =
     'A capture van sighting was reported inside your saved Watch Zone.';
 

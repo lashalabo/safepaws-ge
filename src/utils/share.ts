@@ -12,7 +12,7 @@ function getPublicAppOrigin(): string {
 
 /**
  * Formats a ready-to-paste bilingual Telegram / Facebook / SMS alert message with exact
- * coordinates, SafePaws live deep link, timestamp, van/dog details, and witness request status.
+ * coordinates, Kursha live deep link, timestamp, van/dog details, and witness request status.
  */
 export function formatAlertShareMessage(
   alert: CaptureAlert,
@@ -45,7 +45,7 @@ export function formatAlertShareMessage(
     : '';
 
   return [
-    '🐾 SafePaws GE (უსაფრთხო თათი)',
+    '🐾 ყურშა (Kursha)',
     statusLine,
     `🔗 Live: ${liveUrl}`,
     `📍 ${mapUrl}`,
@@ -72,7 +72,7 @@ export function formatDogShareMessage(dog: DogPassport): string {
     .join(' · ');
 
   return [
-    `🐾 SafePaws GE — ${dog.name.ka} / ${dog.name.en}`,
+    `🐾 ყურშა (Kursha) — ${dog.name.ka} / ${dog.name.en}`,
     `🏷️ ბირკა / Ear-tag: ${dog.earTagId}`,
     `📍 ${dog.city}, ${dog.district} · ${mapUrl}`,
     flags ? `${flags}${marksLine}` : marksLine.trim(),
@@ -84,7 +84,7 @@ export function formatDogShareMessage(dog: DogPassport): string {
 
 export async function shareOrCopy(
   text: string,
-  title = 'SafePaws GE Alert',
+  title = 'ყურშა (Kursha) Alert',
 ): Promise<'shared' | 'copied' | 'failed'> {
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {

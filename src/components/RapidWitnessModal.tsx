@@ -43,7 +43,7 @@ export function RapidWitnessModal({
   const handleShareTelegram = async () => {
     const message = alert
       ? formatAlertShareMessage(alert, linkedDog)
-      : '🐾 SafePaws GE (უსაფრთხო თათი) — Rapid Witness Checklist / მოწმის სწრაფი ინსტრუქცია';
+      : '🐾 ყურშა (Kursha) — Rapid Witness Checklist / მოწმის სწრაფი ინსტრუქცია';
     const result = await shareOrCopy(message, t.witnessChecklist.header);
     if (result !== 'failed') {
       setShareFeedback(t.witnessChecklist.copiedFeedback);

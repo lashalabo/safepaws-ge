@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "SafePaws GE (უსაფრთხო თათი) — Zero-cost community rescue & witness mobilization PWA for Georgia",
+  "description": "ყურშა (Kursha) — Zero-cost community rescue & witness mobilization PWA for Georgia",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && tsc -p tsconfig.sw.json --noEmit && vite build",

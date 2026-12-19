@@ -108,7 +108,7 @@ async function sendTelegramDispatch(
     reply_markup: {
       inline_keyboard: [
         [
-          { text: '🐾 Live SafePaws Pin', url: liveAlertUrl },
+          { text: '🐾 ყურშა Live Pin', url: liveAlertUrl },
           { text: '🗺️ Google Maps', url: mapsUrl },
         ],
       ],
@@ -241,8 +241,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
           typeof typedAlert.note === 'string' ? typedAlert.note.trim() : '';
         const notificationPayload = JSON.stringify({
           title: typedAlert.witnesses_needed
-            ? `🚨 SafePaws GE: Witnesses Needed (${zone.label})`
-            : `⚠️ SafePaws GE: Capture Van Alert (${zone.label})`,
+            ? `🚨 ყურშა: მოწმეები საჭიროა (${zone.label})`
+            : `⚠️ ყურშა: დამჭერი მანქანა (${zone.label})`,
           body:
             noteText ||
             `Sighting ~${zone.distance_km.toFixed(1)} km from your Watch Zone. Tap to open Rapid Witness Checklist.`,

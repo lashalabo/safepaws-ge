@@ -23,7 +23,7 @@ export class ErrorBoundary extends React.Component<
         <div className="flex min-h-dvh items-center justify-center bg-brand-bg p-6">
           <div className="w-full max-w-sm space-y-3 rounded-3xl border border-purple-100 bg-white p-6 text-center shadow-xl">
             <h1 className="text-lg font-extrabold text-slate-800">
-              SafePaws GE — უსაფრთხო თათი
+              ყურშა — Kursha
             </h1>
             <p className="text-xs leading-relaxed text-slate-600">
               დაფიქსირდა მოულოდნელი შეცდომა. თქვენი ოფლაინ მონაცემები დაცულია. /

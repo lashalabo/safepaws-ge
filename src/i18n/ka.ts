@@ -1,7 +1,7 @@
 import type { TranslationDict } from './en';
 
 export const ka: TranslationDict = {
-  appName: 'უსაფრთხო თათი',
+  appName: 'ყურშა',
   appSubtitle: 'სათემო დაცვა და მოწმეთა რადარი',
   mockModeBadge: 'დემო მონაცემები',
   offlineBadge: 'ოფლაინ რეჟიმი',
@@ -38,7 +38,7 @@ export const ka: TranslationDict = {
     guide: 'გზამკვლევი',
   },
   install: {
-    androidTitle: 'დააინსტალირეთ უსაფრთხო თათი მთავარ ეკრანზე',
+    androidTitle: 'დააინსტალირეთ ყურშა მთავარ ეკრანზე',
     androidBody: 'სწრაფი წვდომა, ოფლაინ ინსტრუქციები და შეტყობინებები.',
     installBtn: 'დაყენება',
     iosTitle: 'დაყენება iPhone / iPad-ზე',
@@ -206,7 +206,7 @@ export const ka: TranslationDict = {
       },
       {
         title: 'გააზიარეთ ჩანაწერი დაუყოვნებლივ',
-        body: 'ატვირთეთ ვიდეო Telegram-ზე, TikTok-ზე ან YouTube-ზე და დაამატეთ ბმული ძაღლის ციფრულ პასპორტში SafePaws GE-ში.',
+        body: 'ატვირთეთ ვიდეო Telegram-ზე, TikTok-ზე ან YouTube-ზე და დაამატეთ ბმული ძაღლის ციფრულ პასპორტში ყურშაში.',
         bullets: [] as string[],
       },
     ],
@@ -283,7 +283,7 @@ export const ka: TranslationDict = {
       cancelBtn: 'გაუქმება',
     },
     dossier: {
-      title: 'უსაფრთხო თათი — ძაღლის მოქალაქეობრივი დოსიე',
+      title: 'ყურშა — ძაღლის მოქალაქეობრივი დოსიე',
       generatedAt: 'შექმნის დრო',
       coordinates: 'ბოლო ნანახი კოორდინატები',
       videoProof: 'გარე ვიდეო მტკიცებულების ბმული',
@@ -291,7 +291,7 @@ export const ka: TranslationDict = {
       antiTamperNotice:
         'იდენტობის დაცვა: ფოტოები და სხეულის უნიკალური ნიშნები დაფიქსირებულია დაკავებამდე, იმ შემთხვევისთვისაც კი, თუ ძაღლს ყურის ბირკას მოხსნიან.',
       footerNote:
-        'შექმნილია SafePaws GE (უსაფრთხო თათი) აპლიკაციაში მოქალაქეობრივი ფიქსაციისა და იდენტიფიკაციისთვის.',
+        'შექმნილია ყურშა (Kursha) აპლიკაციაში მოქალაქეობრივი ფიქსაციისა და იდენტიფიკაციისთვის.',
     },
     sharePassportBtn: 'გაზიარება FB / TG',
     passportCopiedToast: 'პასპორტის ბმული დაკოპირდა!',
@@ -429,7 +429,7 @@ export const ka: TranslationDict = {
     title: 'სამართლებრივი გზამკვლევი და პლატფორმა',
     offlineReadyBadge: 'შენახულია ოფლაინ — მუშაობს ინტერნეტის გარეშე',
     openChecklistBtn: 'მოწმის სწრაფი ინსტრუქციის გახსნა',
-    howToUseTitle: 'როგორ გამოვიყენოთ SafePaws GE (4 მარტივი ნაბიჯი)',
+    howToUseTitle: 'როგორ გამოვიყენოთ ყურშა (4 მარტივი ნაბიჯი)',
     howToUseSubtitle:
       'მოამზადეთ უბნის ძაღლების დაცვა მანამ, სანამ დამჭერი მანქანა გამოჩნდება:',
     howToUseSteps: [
@@ -515,13 +515,13 @@ export const ka: TranslationDict = {
     agenciesCall: 'დარეკვა',
     agenciesMap: 'რუკა',
     transparency: {
-      title: 'შევინარჩუნოთ SafePaws GE უფასოდ',
+      title: 'შევინარჩუნოთ ყურშა უფასოდ',
       statusLabel: 'სერვერის მიმდინარე სტატუსი',
       statusValue: '0 ₾ / თვეში — უფასო პაკეტი',
       goalLabel: 'მიზანი: 70 ₾ / თვეში Pro ბაზისთვის (მასშტაბირებისას)',
       progressText: '0 ₾ / 70 ₾ (აქტიურია 100% უფასო სერვერი)',
       description:
-        'SafePaws GE მუშაობს უფასო ჰოსტინგზე (Cloudflare Pages + Supabase Free Tier). რეკლამებისა და პლატფორმის საკომისიოების გარეშე.',
+        'ყურშა მუშაობს უფასო ჰოსტინგზე (Cloudflare Pages + Supabase Free Tier). რეკლამებისა და პლატფორმის საკომისიოების გარეშე.',
       safeFundingTitle: 'უსაფრთხო და გამჭვირვალე დაფინანსების წესი',
       safeFundingBody:
         'საბანკო ანგარიში გამოქვეყნდება მხოლოდ რეგისტრირებული ა(ა)იპ-ის ან ვეტერინარული კლინიკის ოფიციალური ინვოისის საფუძველზე. პლატფორმა ამ ეტაპზე თანხას არ აგროვებს.',

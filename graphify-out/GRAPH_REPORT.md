@@ -1,7 +1,7 @@
-# Graph Report - paw patrol  (2026-12-17)
+# Graph Report - paw patrol  (2026-12-19)
 
 ## Corpus Check
-- 56 files · ~39,747 words
+- 56 files · ~39,700 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .example 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cb20a1d9`
+- Built from commit: `8100bfa9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -48,10 +48,10 @@
 10. `readJson()` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `QuickAlertModalProps` --references--> `DogPassport`  [EXTRACTED]
-  src/components/QuickAlertModal.tsx → src/types/domain.ts
 - `handleSend()` --calls--> `sendChatMessage()`  [EXTRACTED]
   src/components/FosterChatModal.tsx → src/services/dataService.ts
+- `QuickAlertModalProps` --references--> `DogPassport`  [EXTRACTED]
+  src/components/QuickAlertModal.tsx → src/types/domain.ts
 - `SafePawsShell()` --calls--> `BottomNav()`  [EXTRACTED]
   src/App.tsx → src/components/BottomNav.tsx
 - `SafePawsShell()` --calls--> `InstallBanner()`  [EXTRACTED]
@@ -110,7 +110,7 @@ Nodes (11): handlePhotoUpload(), Result, blobToDataUrl(), calculateScaledDimensi
 
 ### Community 11 - "2. Free Deployment Guide ($0/month)"
 Cohesion: 0.14
-Nodes (12): Branch & PR Workflow, Codebase Map, Contributing to SafePaws GE (უსაფრთხო თათი), Quick Start for Collaborators, 1. Run Locally in Mock Data Mode (Immediate Demo), 2. Free Deployment Guide ($0/month), 3. Installing as a Mobile App (iOS & Android), SafePaws GE (უსაფრთხო თათი) (+4 more)
+Nodes (12): Branch & PR Workflow, Codebase Map, Contributing to ყურშა (Kursha), Quick Start for Collaborators, 1. Run Locally in Mock Data Mode (Immediate Demo), 2. Free Deployment Guide ($0/month), 3. Installing as a Mobile App (iOS & Android), Step A: Supabase Free Tier Setup (+4 more)
 
 ### Community 12 - "vite.config.ts"
 Cohesion: 0.25

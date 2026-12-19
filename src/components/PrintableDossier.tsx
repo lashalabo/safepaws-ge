@@ -20,7 +20,7 @@ export function PrintableDossier({
       <div className="flex items-center gap-3 border-b-2 border-slate-900 pb-3">
         <img
           src="/icons/logo.png"
-          alt="SafePaws GE"
+          alt="ყურშა"
           className="h-12 w-12 rounded-xl object-cover"
         />
         <div>

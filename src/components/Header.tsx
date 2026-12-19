@@ -27,7 +27,7 @@ export function Header({
         <div className="flex min-w-0 items-center gap-2.5">
           <img
             src="/icons/logo.png"
-            alt="SafePaws GE"
+            alt="ყურშა"
             className="h-9 w-9 shrink-0 rounded-2xl object-cover shadow-sm ring-1 ring-teal-200/70"
           />
           <div className="min-w-0">

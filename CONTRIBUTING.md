@@ -1,4 +1,4 @@
-# Contributing to SafePaws GE (უსაფრთხო თათი)
+# Contributing to ყურშა (Kursha)
 
 Thank you for helping protect community dogs across Georgia!
 

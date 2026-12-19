@@ -20,8 +20,8 @@ export default defineConfig({
         'icons/apple-touch-icon.png',
       ],
       manifest: {
-        name: 'SafePaws GE — უსაფრთხო თათი',
-        short_name: 'SafePaws GE',
+        name: 'ყურშა — Kursha',
+        short_name: 'ყურშა',
         description:
           'Community dog passport registry, witness radar, and foster matchmaker for Georgia.',
         theme_color: '#0F766E',

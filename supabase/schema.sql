@@ -1,4 +1,4 @@
--- SafePaws GE (უსაფრთხო თათი) — Supabase Free Tier PostgreSQL Schema
+-- ყურშა (Kursha) — Supabase Free Tier PostgreSQL Schema
 -- Hardened RLS, Foster ~1 km privacy view, Haversine helper, Realtime publication,
 -- Storage bucket policies, watch zone RPCs, sponsorship pledge RPC, and 15-min rate limit.
 

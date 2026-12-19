@@ -1,5 +1,5 @@
 export const en = {
-  appName: 'SafePaws GE',
+  appName: 'Kursha',
   appSubtitle: 'Community Rescue & Witness Radar',
   mockModeBadge: 'Demo Data',
   offlineBadge: 'Offline Mode',
@@ -25,7 +25,7 @@ export const en = {
   },
   errorBoundary: {
     title: 'Something went wrong',
-    body: 'SafePaws GE hit an unexpected error. Your saved offline data is safe.',
+    body: 'Kursha hit an unexpected error. Your saved offline data is safe.',
     reloadBtn: 'Reload App',
   },
   tabs: {
@@ -36,7 +36,7 @@ export const en = {
     guide: 'Guide',
   },
   install: {
-    androidTitle: 'Install SafePaws GE to Home Screen',
+    androidTitle: 'Install Kursha to Home Screen',
     androidBody: '1-tap access, offline legal guide, and faster capture alerts.',
     installBtn: 'Install',
     iosTitle: 'Install on iPhone / iPad',
@@ -161,7 +161,7 @@ export const en = {
       remove: 'Remove',
       iosNoticeTitle: 'iPhone / iPad (iOS 16.4+) Notice',
       iosNoticeBody:
-        'On iOS Safari, Web Push alerts only work after tapping Share -> Add to Home Screen and opening SafePaws GE from your Home Screen icon.',
+        'On iOS Safari, Web Push alerts only work after tapping Share -> Add to Home Screen and opening Kursha from your Home Screen icon.',
       pushUnsupported:
         'Browser push notifications are unavailable in this browser context; zone saved locally.',
       pushDenied:
@@ -202,7 +202,7 @@ export const en = {
       },
       {
         title: 'Upload & Link Immediately',
-        body: "Upload the video to Telegram, TikTok, or YouTube and paste the link into the dog's Digital Passport in SafePaws GE.",
+        body: "Upload the video to Telegram, TikTok, or YouTube and paste the link into the dog's Digital Passport in Kursha.",
         bullets: [] as string[],
       },
     ],
@@ -280,15 +280,15 @@ export const en = {
       cancelBtn: 'Cancel',
     },
     dossier: {
-      title: 'SafePaws GE — Official Citizen Dog Dossier',
+      title: 'Kursha (ყურშა) — Official Citizen Dog Dossier',
       generatedAt: 'Generated',
       coordinates: 'Last-Seen GPS',
       videoProof: 'External Video Proof URL',
       medicalFlags: 'Medical & Vaccination Record',
       antiTamperNotice:
-        'Anti-tamper proof: photos & permanent body markings were recorded prior to capture in SafePaws GE even if an ear-tag is later removed.',
+        'Anti-tamper proof: photos & permanent body markings were recorded prior to capture in Kursha even if an ear-tag is later removed.',
       footerNote:
-        'Generated locally in SafePaws GE (უსაფრთხო თათი) for citizen documentation and shelter identification.',
+        'Generated locally in Kursha (ყურშა) for citizen documentation and shelter identification.',
     },
     sharePassportBtn: 'Share FB / TG',
     passportCopiedToast: 'Dog passport link copied!',
@@ -389,7 +389,7 @@ export const en = {
     offerForm: {
       title: 'Publish Free Vet Care / Exam Offer',
       verifyNotice:
-        'To prevent fake promos that overwhelm clinics, offers require phone confirmation by a SafePaws coordinator before appearing publicly.',
+        'To prevent fake promos that overwhelm clinics, offers require phone confirmation by a Kursha coordinator before appearing publicly.',
       authNotice:
         'Sign in via Magic Link first so you can manage, pause, or renew your clinic’s free slots anytime.',
       signInBtn: 'Sign In to Submit',
@@ -423,10 +423,10 @@ export const en = {
     noResults: 'No clinics or trainers matched your filters.',
   },
   guide: {
-    title: 'Legal Safety & Keep SafePaws Free',
+    title: 'Legal Safety & Keep Kursha Free',
     offlineReadyBadge: 'Saved Offline — Works Without Internet',
     openChecklistBtn: 'Open Rapid Witness Checklist',
-    howToUseTitle: 'How SafePaws GE Saves Dogs (4-Step Field Guide)',
+    howToUseTitle: 'How Kursha Saves Dogs (4-Step Field Guide)',
     howToUseSubtitle:
       'Use these 4 steps so your neighborhood is ready before a capture van arrives:',
     howToUseSteps: [
@@ -512,13 +512,13 @@ export const en = {
     agenciesCall: 'Call',
     agenciesMap: 'Map',
     transparency: {
-      title: 'Keep SafePaws GE Free',
+      title: 'Keep Kursha Free',
       statusLabel: 'Current Server Status',
       statusValue: '0 ₾ / month — Free Tier',
       goalLabel: 'Goal: 70 ₾ / month for Pro Database (when community scales)',
       progressText: '0 ₾ / 70 ₾ (100% Free Tier active)',
       description:
-        'SafePaws GE runs on free static hosting, Cloudflare Pages, and Supabase Free Tier. No ads, no platform fees.',
+        'Kursha runs on free static hosting, Cloudflare Pages, and Supabase Free Tier. No ads, no platform fees.',
       safeFundingTitle: 'Safe & Transparent Support Policy',
       safeFundingBody:
         'No public bank IBAN is displayed until verified through an official non-profit (NNLE / ა(ა)იპ) or direct veterinary clinic invoice. Never send money to unverified personal accounts.',
